@@ -1,0 +1,457 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>SafeLife – Complete Setup Guide</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#030810;color:#8ab0cc;font-family:'Inter',sans-serif;font-size:14px;line-height:1.6;}
+.wrap{max-width:900px;margin:0 auto;padding:40px 24px;}
+
+/* HEADER */
+.hdr{text-align:center;padding:48px 0 56px;}
+.hdr-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 18px;border-radius:999px;background:rgba(0,212,255,.07);border:1px solid rgba(0,212,255,.2);font-size:11px;font-family:'JetBrains Mono',monospace;color:rgba(0,212,255,.8);letter-spacing:2px;margin-bottom:20px;}
+.hdr-dot{width:6px;height:6px;border-radius:50%;background:#10ffb0;box-shadow:0 0 8px #10ffb0;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.hdr h1{font-size:52px;font-weight:800;color:#fff;letter-spacing:-2px;line-height:.95;margin-bottom:12px;}
+.hdr h1 span{color:#00d4ff;}
+.hdr p{color:rgba(255,255,255,.35);font-size:15px;font-weight:300;}
+
+/* STEP CARD */
+.step{background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.07);border-radius:20px;padding:28px 32px;margin-bottom:20px;position:relative;overflow:hidden;}
+.step::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(0,212,255,.3),transparent);}
+.step-num{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#00d4ff,#1a6fff);color:#000;font-size:14px;font-weight:800;margin-bottom:14px;box-shadow:0 4px 16px rgba(0,212,255,.25);}
+.step h2{font-size:20px;font-weight:700;color:#fff;letter-spacing:-.3px;margin-bottom:6px;}
+.step .sub{font-size:12px;color:rgba(0,212,255,.7);margin-bottom:18px;font-family:'JetBrains Mono',monospace;letter-spacing:.5px;}
+.step p{font-size:13px;font-weight:300;color:rgba(255,255,255,.55);line-height:1.7;margin-bottom:14px;}
+
+/* FILE BOX */
+.file-box{background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.08);border-radius:12px;overflow:hidden;margin:14px 0;}
+.file-header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.06);}
+.file-name{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:500;color:#fff;}
+.file-action{font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(0,212,255,.7);background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.18);padding:3px 10px;border-radius:999px;}
+.file-path{padding:10px 16px;font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(255,255,255,.35);}
+.file-path span{color:#10ffb0;}
+
+/* CODE BLOCK */
+.code-block{background:#010508;border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:18px 20px;margin:14px 0;font-family:'JetBrains Mono',monospace;font-size:12px;color:#8ab0cc;overflow-x:auto;line-height:1.8;}
+.code-block .cmd{color:#00d4ff;}
+.code-block .comment{color:rgba(255,255,255,.2);}
+.code-block .green{color:#10ffb0;}
+.code-block .yellow{color:#fde047;}
+.code-block .red{color:#ff4560;}
+
+/* INSTRUCTION STEPS */
+.inst{display:flex;flex-direction:column;gap:10px;margin:14px 0;}
+.inst-item{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05);border-radius:10px;}
+.inst-num{width:22px;height:22px;border-radius:6px;background:rgba(0,212,255,.12);border:1px solid rgba(0,212,255,.22);color:rgba(0,212,255,.9);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.inst-text{font-size:13px;font-weight:300;color:rgba(255,255,255,.65);line-height:1.6;}
+.inst-text kbd{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:5px;padding:1px 7px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#fff;}
+.inst-text strong{color:#fff;font-weight:600;}
+.inst-text code{background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.15);border-radius:5px;padding:1px 7px;font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(0,212,255,.9);}
+
+/* WARN/TIP BOX */
+.tip{display:flex;gap:12px;padding:14px 16px;border-radius:10px;margin:14px 0;font-size:13px;font-weight:300;line-height:1.6;}
+.tip-warn{background:rgba(255,214,0,.05);border:1px solid rgba(255,214,0,.15);color:rgba(255,214,0,.8);}
+.tip-good{background:rgba(16,255,176,.05);border:1px solid rgba(16,255,176,.15);color:rgba(16,255,176,.8);}
+.tip-info{background:rgba(0,212,255,.05);border:1px solid rgba(0,212,255,.13);color:rgba(0,212,255,.75);}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;margin:14px 0;border-radius:10px;overflow:hidden;}
+.tbl th{background:rgba(0,212,255,.08);border:1px solid rgba(255,255,255,.06);padding:10px 14px;font-size:11px;font-weight:600;color:rgba(0,212,255,.8);text-align:left;letter-spacing:1px;text-transform:uppercase;}
+.tbl td{border:1px solid rgba(255,255,255,.05);padding:10px 14px;font-size:12px;font-weight:300;color:rgba(255,255,255,.6);font-family:'JetBrains Mono',monospace;}
+.tbl tr:hover td{background:rgba(255,255,255,.02);}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:9px;font-weight:700;letter-spacing:1px;}
+.b-green{background:rgba(16,255,176,.1);border:1px solid rgba(16,255,176,.25);color:#10ffb0;}
+.b-cyan{background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.25);color:#00d4ff;}
+.b-yellow{background:rgba(253,224,71,.1);border:1px solid rgba(253,224,71,.25);color:#fde047;}
+
+/* DIVIDER */
+.divider{height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);margin:32px 0;}
+
+/* SUCCESS BOX */
+.success{background:linear-gradient(135deg,rgba(16,255,176,.06),rgba(0,212,255,.04));border:1px solid rgba(16,255,176,.18);border-radius:16px;padding:28px 32px;text-align:center;margin:32px 0;}
+.success h3{font-size:24px;font-weight:800;color:#fff;margin-bottom:8px;}
+.success p{font-size:13px;color:rgba(255,255,255,.45);font-weight:300;}
+.url-box{display:inline-flex;align-items:center;gap:10px;padding:12px 24px;background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.22);border-radius:999px;margin-top:16px;font-family:'JetBrains Mono',monospace;font-size:14px;color:#00d4ff;font-weight:500;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-badge"><div class="hdr-dot"></div> COMPLETE SETUP GUIDE</div>
+  <h1>Safe<span>Life</span> AI</h1>
+  <p>Follow every step carefully — this guide tells you exactly which file to open and what to paste</p>
+</div>
+
+<!-- STEP 1: FOLDER STRUCTURE -->
+<div class="step">
+  <div class="step-num">1</div>
+  <h2>Understand Your Project Folder</h2>
+  <div class="sub">C:\safelife\ — your main project folder</div>
+  <p>Your project has this structure. Every file goes in a specific place. Do NOT change folder names.</p>
+  <div class="code-block">
+<span class="comment"># Your project looks like this:</span>
+
+<span class="green">C:\safelife\</span>
+├── <span class="cmd">app.py</span>              ← Main Python file (the brain)
+├── <span class="cmd">safelife.db</span>         ← Database (auto-created)
+├── <span class="yellow">static\</span>
+│   ├── <span class="yellow">css\</span>
+│   │   └── <span class="cmd">style.css</span>    ← ALL visual design goes here
+│   └── <span class="yellow">js\</span>
+│       └── <span class="cmd">main.js</span>      ← JavaScript goes here
+└── <span class="yellow">templates\</span>
+    ├── <span class="cmd">login.html</span>
+    ├── <span class="cmd">dashboard.html</span>
+    ├── <span class="cmd">sidebar.html</span>
+    └── <span class="cmd">... all other .html files</span>
+  </div>
+  <div class="tip tip-info">
+    ℹ️ <strong>Important:</strong> The files I give you are named things like <code>style_hd3d.css</code> but you paste their content INTO your existing <code>style.css</code> — you are REPLACING the content, not the filename.
+  </div>
+</div>
+
+<!-- STEP 2: OPEN VS CODE -->
+<div class="step">
+  <div class="step-num">2</div>
+  <h2>Open VS Code Correctly</h2>
+  <div class="sub">Open the entire SAFELIFE folder, not just one file</div>
+  <div class="inst">
+    <div class="inst-item">
+      <div class="inst-num">1</div>
+      <div class="inst-text">Open VS Code</div>
+    </div>
+    <div class="inst-item">
+      <div class="inst-num">2</div>
+      <div class="inst-text">Click <strong>File</strong> → <strong>Open Folder</strong></div>
+    </div>
+    <div class="inst-item">
+      <div class="inst-num">3</div>
+      <div class="inst-text">Navigate to <code>C:\safelife</code> → Click <strong>Select Folder</strong></div>
+    </div>
+    <div class="inst-item">
+      <div class="inst-num">4</div>
+      <div class="inst-text">You should now see the SAFELIFE folder on the left sidebar with all files listed</div>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 3: REPLACE APP.PY -->
+<div class="step">
+  <div class="step-num">3</div>
+  <h2>Replace app.py</h2>
+  <div class="sub">This is the most important file — do this first</div>
+  <div class="file-box">
+    <div class="file-header">
+      <div class="file-name">📄 app.py</div>
+      <div class="file-action">REPLACE CONTENT</div>
+    </div>
+    <div class="file-path">Location: <span>C:\safelife\app.py</span></div>
+  </div>
+  <div class="inst">
+    <div class="inst-item">
+      <div class="inst-num">1</div>
+      <div class="inst-text">In VS Code left panel, click on <strong>app.py</strong></div>
+    </div>
+    <div class="inst-item">
+      <div class="inst-num">2</div>
+      <div class="inst-text">Press <kbd>Ctrl</kbd> + <kbd>A</kbd> to select ALL the old code</div>
+    </div>
+    <div class="inst-item">
+      <div class="inst-num">3</div>
+      <div class="inst-text">Press <kbd>Delete</kbd> key — the file is now empty</div>
+    </div>
+    <div class="inst-item">
+      <div class="inst-num">4</div>
+      <div class="inst-text">Open the downloaded <strong>app.py</strong> file I gave you, press <kbd>Ctrl</kbd>+<kbd>A</kbd>, copy it</div>
+    </div>
+    <div class="inst-item">
+      <div class="inst-num">5</div>
+      <div class="inst-text">Go back to VS Code app.py → <kbd>Ctrl</kbd> + <kbd>V</kbd> to paste</div>
+    </div>
+    <div class="inst-item">
+      <div class="inst-num">6</div>
+      <div class="inst-text">Press <kbd>Ctrl</kbd> + <kbd>S</kbd> to save</div>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 4: STYLE CSS -->
+<div class="step">
+  <div class="step-num">4</div>
+  <h2>Replace style.css (The Visual Design)</h2>
+  <div class="sub">This makes your app look stunning — HD 3D dark theme</div>
+  <div class="file-box">
+    <div class="file-header">
+      <div class="file-name">🎨 style.css</div>
+      <div class="file-action">REPLACE CONTENT</div>
+    </div>
+    <div class="file-path">Location: <span>C:\safelife\static\css\style.css</span></div>
+  </div>
+  <div class="inst">
+    <div class="inst-item">
+      <div class="inst-num">1</div>
+      <div class="inst-text">In VS Code, expand <strong>static</strong> → expand <strong>css</strong> → click <strong>style.css</strong></div>
+    </div>
+    <div class="inst-item">
+      <div class="inst-num">2</div>
+      <div class="inst-text">Press <kbd>Ctrl</kbd>+<kbd>A</kbd> → <kbd>Delete</kbd></div>
+    </div>
+    <div class="inst-item">
+      <div class="inst-num">3</div>
+      <div class="inst-text">Open the downloaded <strong>style_hd3d.css</strong> file → <kbd>Ctrl</kbd>+<kbd>A</kbd> → Copy</div>
+    </div>
+    <div class="inst-item">
+      <div class="inst-num">4</div>
+      <div class="inst-text">Paste into VS Code style.css → <kbd>Ctrl</kbd>+<kbd>S</kbd> to save</div>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 5: MAIN JS -->
+<div class="step">
+  <div class="step-num">5</div>
+  <h2>Replace main.js (JavaScript)</h2>
+  <div class="sub">Powers all animations, charts, particles</div>
+  <div class="file-box">
+    <div class="file-header">
+      <div class="file-name">⚡ main.js</div>
+      <div class="file-action">REPLACE CONTENT</div>
+    </div>
+    <div class="file-path">Location: <span>C:\safelife\static\js\main.js</span></div>
+  </div>
+  <div class="inst">
+    <div class="inst-item">
+      <div class="inst-num">1</div>
+      <div class="inst-text">In VS Code, expand <strong>static</strong> → expand <strong>js</strong> → click <strong>main.js</strong></div>
+    </div>
+    <div class="inst-item">
+      <div class="inst-num">2</div>
+      <div class="inst-text">Press <kbd>Ctrl</kbd>+<kbd>A</kbd> → <kbd>Delete</kbd></div>
+    </div>
+    <div class="inst-item">
+      <div class="inst-num">3</div>
+      <div class="inst-text">Open downloaded <strong>main_hd3d.js</strong> → <kbd>Ctrl</kbd>+<kbd>A</kbd> → Copy → Paste → Save</div>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 6: TEMPLATES -->
+<div class="step">
+  <div class="step-num">6</div>
+  <h2>Replace Template Files (HTML Pages)</h2>
+  <div class="sub">Do each one the same way — open file, Ctrl+A, Delete, Paste, Save</div>
+  <p>For each row below: open the file in VS Code templates folder, select all, delete, paste the new content, save.</p>
+
+  <table class="tbl">
+    <tr>
+      <th>File to Open in VS Code</th>
+      <th>Content to Paste From</th>
+      <th>Status</th>
+    </tr>
+    <tr>
+      <td>templates\login.html</td>
+      <td>login_hd3d.html</td>
+      <td><span class="badge b-green">REPLACE</span></td>
+    </tr>
+    <tr>
+      <td>templates\register.html</td>
+      <td>register_hd3d.html</td>
+      <td><span class="badge b-green">REPLACE</span></td>
+    </tr>
+    <tr>
+      <td>templates\sidebar.html</td>
+      <td>sidebar_hd3d.html</td>
+      <td><span class="badge b-green">REPLACE</span></td>
+    </tr>
+    <tr>
+      <td>templates\dashboard.html</td>
+      <td>dashboard_hd3d.html</td>
+      <td><span class="badge b-green">REPLACE</span></td>
+    </tr>
+    <tr>
+      <td>templates\mood_detector.html</td>
+      <td>mood_detector_fixed.html</td>
+      <td><span class="badge b-cyan">FIXED CAMERA</span></td>
+    </tr>
+    <tr>
+      <td>templates\calorie_scanner.html</td>
+      <td>calorie_scanner_fixed.html</td>
+      <td><span class="badge b-cyan">FIXED CAMERA</span></td>
+    </tr>
+    <tr>
+      <td>templates\book_doctor.html</td>
+      <td>doctor_booking.html</td>
+      <td><span class="badge b-yellow">NEW</span></td>
+    </tr>
+    <tr>
+      <td>templates\ai_doctor.html</td>
+      <td>ai_doctor_fixed.html</td>
+      <td><span class="badge b-cyan">FIXED VOICE</span></td>
+    </tr>
+    <tr>
+      <td>templates\report_analyzer.html</td>
+      <td>report_analyzer_v2.html</td>
+      <td><span class="badge b-cyan">UPDATED</span></td>
+    </tr>
+    <tr>
+      <td>templates\women_health.html</td>
+      <td>women_health_v2.html</td>
+      <td><span class="badge b-cyan">UPDATED</span></td>
+    </tr>
+  </table>
+
+  <div class="tip tip-warn">
+    ⚠️ <strong>Same steps for every file:</strong> Click file in VS Code → Ctrl+A → Delete → Open downloaded file → Ctrl+A → Copy → Paste → Ctrl+S
+  </div>
+</div>
+
+<!-- STEP 7: RUN -->
+<div class="step">
+  <div class="step-num">7</div>
+  <h2>Run the App</h2>
+  <div class="sub">Open terminal and start the server</div>
+  <div class="inst">
+    <div class="inst-item">
+      <div class="inst-num">1</div>
+      <div class="inst-text">In VS Code, click <strong>Terminal</strong> in the top menu → <strong>New Terminal</strong></div>
+    </div>
+    <div class="inst-item">
+      <div class="inst-num">2</div>
+      <div class="inst-text">A black terminal appears at the bottom. Type this and press <kbd>Enter</kbd>:</div>
+    </div>
+  </div>
+  <div class="code-block">
+<span class="cmd">cd C:\safelife</span>
+<span class="cmd">python app.py</span>
+  </div>
+  <div class="inst">
+    <div class="inst-item">
+      <div class="inst-num">3</div>
+      <div class="inst-text">You should see: <code>✅ SafeLife AI is running!</code> and <code>Running on http://127.0.0.1:5000</code></div>
+    </div>
+    <div class="inst-item">
+      <div class="inst-num">4</div>
+      <div class="inst-text">If you see an error, check if you saved all files with <kbd>Ctrl</kbd>+<kbd>S</kbd></div>
+    </div>
+  </div>
+  <div class="tip tip-warn">
+    ⚠️ If you see <strong>ModuleNotFoundError: flask</strong> — run this first: <code>pip install flask reportlab</code>
+  </div>
+</div>
+
+<!-- STEP 8: OPEN IN CHROME -->
+<div class="step">
+  <div class="step-num">8</div>
+  <h2>Open in Chrome Browser</h2>
+  <div class="sub">Must use Chrome — not Edge, Firefox, or other browsers</div>
+  <div class="inst">
+    <div class="inst-item">
+      <div class="inst-num">1</div>
+      <div class="inst-text">Open <strong>Google Chrome</strong></div>
+    </div>
+    <div class="inst-item">
+      <div class="inst-num">2</div>
+      <div class="inst-text">In the address bar, type exactly: <code>http://127.0.0.1:5000</code> and press <kbd>Enter</kbd></div>
+    </div>
+    <div class="inst-item">
+      <div class="inst-num">3</div>
+      <div class="inst-text">You will see the SafeLife login page with beautiful dark design!</div>
+    </div>
+    <div class="inst-item">
+      <div class="inst-num">4</div>
+      <div class="inst-text">Click <strong>Create account</strong> → Register → Login → You're inside! 🎉</div>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 9: CAMERA FIX -->
+<div class="step">
+  <div class="step-num">9</div>
+  <h2>Fix Camera (Mood Detector & Calorie Scanner)</h2>
+  <div class="sub">One-time browser permission fix</div>
+  <div class="inst">
+    <div class="inst-item">
+      <div class="inst-num">1</div>
+      <div class="inst-text">Go to <code>http://127.0.0.1:5000/mood</code> in Chrome</div>
+    </div>
+    <div class="inst-item">
+      <div class="inst-num">2</div>
+      <div class="inst-text">Chrome shows a popup at the top: <strong>"127.0.0.1 wants to use your camera"</strong></div>
+    </div>
+    <div class="inst-item">
+      <div class="inst-num">3</div>
+      <div class="inst-text">Click <strong>Allow</strong> — camera will start immediately ✅</div>
+    </div>
+    <div class="inst-item">
+      <div class="inst-num">4</div>
+      <div class="inst-text">If you accidentally clicked Block: click the 🔒 lock icon in Chrome address bar → Camera → Allow → press F5</div>
+    </div>
+  </div>
+  <div class="tip tip-good">
+    ✅ Camera works ONLY on <code>127.0.0.1:5000</code> — not on <code>localhost:5000</code> or any IP address
+  </div>
+</div>
+
+<!-- ALL PAGES -->
+<div class="step">
+  <div class="step-num">10</div>
+  <h2>All Pages & Their URLs</h2>
+  <div class="sub">Every feature and how to access it</div>
+  <table class="tbl">
+    <tr><th>Page</th><th>URL</th></tr>
+    <tr><td>Login</td><td>http://127.0.0.1:5000/login</td></tr>
+    <tr><td>Dashboard</td><td>http://127.0.0.1:5000/dashboard</td></tr>
+    <tr><td>Health Check</td><td>http://127.0.0.1:5000/health_form</td></tr>
+    <tr><td>AI Doctor</td><td>http://127.0.0.1:5000/ai_doctor</td></tr>
+    <tr><td>Symptom Checker</td><td>http://127.0.0.1:5000/symptom</td></tr>
+    <tr><td>Mood Detector</td><td>http://127.0.0.1:5000/mood</td></tr>
+    <tr><td>Calorie Scanner</td><td>http://127.0.0.1:5000/calories</td></tr>
+    <tr><td>Meal Planner</td><td>http://127.0.0.1:5000/meal</td></tr>
+    <tr><td>Sleep Analyzer</td><td>http://127.0.0.1:5000/sleep</td></tr>
+    <tr><td>Medicine Reminder</td><td>http://127.0.0.1:5000/medicine</td></tr>
+    <tr><td>Reports</td><td>http://127.0.0.1:5000/reports</td></tr>
+    <tr><td>Lab Report Analyzer</td><td>http://127.0.0.1:5000/report_analyzer</td></tr>
+    <tr><td>Women Health</td><td>http://127.0.0.1:5000/women_health</td></tr>
+    <tr><td>Genetic Risk</td><td>http://127.0.0.1:5000/genetic_risk</td></tr>
+    <tr><td>Breathing</td><td>http://127.0.0.1:5000/breathing</td></tr>
+    <tr><td>Emergency</td><td>http://127.0.0.1:5000/emergency</td></tr>
+    <tr><td>Doctor Booking</td><td>http://127.0.0.1:5000/doctor_booking</td></tr>
+    <tr><td>Achievements</td><td>http://127.0.0.1:5000/gamification</td></tr>
+  </table>
+</div>
+
+<!-- SUCCESS -->
+<div class="success">
+  <div style="font-size:56px;margin-bottom:16px;">🎉</div>
+  <h3>Your SafeLife AI is Ready!</h3>
+  <p>Follow all 10 steps and your app will be running with full HD 3D design, all features, and camera support.</p>
+  <div class="url-box">🌐 http://127.0.0.1:5000</div>
+</div>
+
+<!-- COMMON ERRORS -->
+<div class="step">
+  <div class="step-num">!</div>
+  <h2>Common Errors & Fixes</h2>
+  <div class="sub">If something goes wrong, check this first</div>
+  <table class="tbl">
+    <tr><th>Error</th><th>Fix</th></tr>
+    <tr><td>ModuleNotFoundError: flask</td><td>Run: pip install flask</td></tr>
+    <tr><td>ModuleNotFoundError: reportlab</td><td>Run: pip install reportlab</td></tr>
+    <tr><td>TemplateNotFound: login.html</td><td>Make sure app.py is in C:\safelife\ not inside templates\</td></tr>
+    <tr><td>404 Not Found</td><td>Wrong URL — use http://127.0.0.1:5000</td></tr>
+    <tr><td>Camera black screen</td><td>Only works in Chrome. Allow camera when Chrome asks.</td></tr>
+    <tr><td>Styles not loading</td><td>Check style.css is in static\css\ folder</td></tr>
+    <tr><td>Port already in use</td><td>Close old terminal running app.py, then run again</td></tr>
+  </table>
+</div>
+
+</div>
+</body>
+</html>

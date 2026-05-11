@@ -1,0 +1,1033 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Emergency Doctor Booking – SafeLife AI</title>
+<link rel="stylesheet" href="/static/css/style.css">
+<style>
+/* ══ BOOKING APP STYLES ══════════════════════ */
+
+/* Search bar */
+.search-bar {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 14px; padding: 12px 18px;
+  margin-bottom: 20px;
+  transition: border-color .2s;
+}
+.search-bar:focus-within { border-color: rgba(255,255,255,.2); }
+.search-bar input {
+  flex: 1; background: none; border: none; outline: none;
+  color: rgba(255,255,255,.8); font-size: 14px; font-weight: 300;
+}
+.search-bar input::placeholder { color: rgba(255,255,255,.25); }
+
+/* Category chips */
+.cat-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 20px; }
+.cat-row::-webkit-scrollbar { display: none; }
+.cat-chip {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: 999px; white-space: nowrap;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(255,255,255,.08);
+  font-size: 12px; font-weight: 300; color: rgba(255,255,255,.45);
+  cursor: pointer; transition: all .2s; flex-shrink: 0;
+}
+.cat-chip:hover, .cat-chip.active {
+  background: rgba(255,255,255,.08);
+  border-color: rgba(255,255,255,.2);
+  color: rgba(255,255,255,.85);
+}
+.cat-chip .ce { font-size: 16px; }
+
+/* SOS Banner */
+.sos-banner {
+  background: linear-gradient(135deg, rgba(255,61,90,.12), rgba(255,61,90,.04));
+  border: 1px solid rgba(255,61,90,.25);
+  border-radius: 16px; padding: 18px 20px;
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 24px; cursor: pointer;
+  transition: all .2s;
+}
+.sos-banner:hover { background: linear-gradient(135deg,rgba(255,61,90,.18),rgba(255,61,90,.06)); }
+.sos-icon {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: rgba(255,61,90,.15);
+  border: 2px solid rgba(255,61,90,.3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; flex-shrink: 0;
+  animation: sos-pulse 2s infinite;
+}
+@keyframes sos-pulse { 0%,100%{box-shadow:0 0 0 0 rgba(255,61,90,.3)}50%{box-shadow:0 0 0 10px rgba(255,61,90,0)} }
+.sos-text h3 {
+  font-family: 'Instrument Serif', serif;
+  font-style: italic; font-size: 18px;
+  color: rgba(255,100,100,.9); font-weight: normal; margin-bottom: 2px;
+}
+.sos-text p { font-size: 12px; font-weight: 300; color: rgba(255,255,255,.4); }
+.sos-arrow { margin-left: auto; font-size: 20px; color: rgba(255,61,90,.5); }
+
+/* Doctor cards */
+.doc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+.doc-card {
+  background: rgba(255,255,255,.025);
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 18px; padding: 18px;
+  transition: all .25s ease; cursor: pointer;
+  position: relative; overflow: hidden;
+}
+.doc-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(145deg, rgba(255,255,255,.03) 0%, transparent 60%);
+  pointer-events: none;
+}
+.doc-card:hover {
+  background: rgba(255,255,255,.05);
+  border-color: rgba(255,255,255,.14);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 36px rgba(0,0,0,.4);
+}
+.doc-card.available { border-color: rgba(0,255,136,.12); }
+.doc-card.available:hover { border-color: rgba(0,255,136,.25); }
+
+/* Available badge */
+.avail-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 8px; border-radius: 999px;
+  font-size: 9px; font-weight: 500;
+  letter-spacing: .5px; text-transform: uppercase;
+}
+.av-now   { background: rgba(0,255,136,.08); border: 1px solid rgba(0,255,136,.2); color: rgba(0,255,136,.8); }
+.av-soon  { background: rgba(255,230,0,.08);  border: 1px solid rgba(255,230,0,.2);  color: rgba(255,230,0,.8); }
+.av-busy  { background: rgba(255,140,66,.08); border: 1px solid rgba(255,140,66,.2); color: rgba(255,140,66,.8); }
+
+/* Doctor avatar */
+.doc-ava {
+  width: 52px; height: 52px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; flex-shrink: 0;
+  border: 1px solid rgba(255,255,255,.08);
+}
+.doc-name {
+  font-family: 'Instrument Serif', serif;
+  font-style: italic; font-size: 16px;
+  color: rgba(255,255,255,.85); font-weight: normal;
+  margin-bottom: 2px;
+}
+.doc-spec { font-size: 11px; font-weight: 300; color: rgba(255,255,255,.35); }
+.doc-eta  {
+  font-size: 11px; font-weight: 400;
+  color: rgba(0,212,255,.7);
+  display: flex; align-items: center; gap: 4px;
+}
+.doc-stars { color: rgba(255,214,0,.7); font-size: 11px; }
+.doc-fee {
+  font-family: 'Instrument Serif', serif;
+  font-style: italic; font-size: 18px;
+  color: rgba(255,255,255,.7); margin-top: 10px;
+}
+.doc-fee span { font-size: 11px; font-weight: 300; color: rgba(255,255,255,.3); font-family: 'DM Sans', sans-serif; font-style: normal; }
+
+.book-btn {
+  width: 100%; margin-top: 12px;
+  padding: 10px; border-radius: 10px;
+  font-size: 12px; font-weight: 400;
+  cursor: pointer; transition: all .2s;
+  border: none;
+}
+.book-now {
+  background: rgba(255,255,255,.08);
+  color: rgba(255,255,255,.7);
+  border: 1px solid rgba(255,255,255,.1);
+}
+.book-now:hover { background: rgba(255,255,255,.14); color: rgba(255,255,255,.9); }
+.book-emg {
+  background: rgba(255,61,90,.1);
+  color: rgba(255,100,100,.9);
+  border: 1px solid rgba(255,61,90,.2);
+}
+.book-emg:hover { background: rgba(255,61,90,.18); }
+
+/* Booking Modal */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 500;
+  background: rgba(0,0,0,.75);
+  backdrop-filter: blur(20px);
+  display: flex; align-items: flex-end; justify-content: center;
+  padding: 0; opacity: 0; pointer-events: none;
+  transition: opacity .3s ease;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal-sheet {
+  width: 100%; max-width: 600px;
+  background: #070d1f;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 24px 24px 0 0;
+  padding: 28px 28px 40px;
+  transform: translateY(100%);
+  transition: transform .4s cubic-bezier(.4,0,.2,1);
+  max-height: 90vh; overflow-y: auto;
+}
+.modal-overlay.open .modal-sheet { transform: translateY(0); }
+.modal-handle {
+  width: 36px; height: 3px; border-radius: 2px;
+  background: rgba(255,255,255,.15);
+  margin: 0 auto 24px;
+}
+
+/* Step indicator */
+.steps {
+  display: flex; align-items: center; gap: 0;
+  margin-bottom: 28px;
+}
+.step {
+  flex: 1; text-align: center; position: relative;
+}
+.step-dot {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 500;
+  margin: 0 auto 5px;
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.1);
+  color: rgba(255,255,255,.3);
+  transition: all .3s;
+}
+.step.done .step-dot { background: rgba(0,255,136,.12); border-color: rgba(0,255,136,.3); color: rgba(0,255,136,.8); }
+.step.active .step-dot { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.25); color: rgba(255,255,255,.85); }
+.step-lbl { font-size: 9px; font-weight: 300; color: rgba(255,255,255,.3); letter-spacing: .5px; }
+.step.active .step-lbl { color: rgba(255,255,255,.6); }
+.step-line {
+  position: absolute; top: 14px; left: 50%; right: -50%;
+  height: 1px; background: rgba(255,255,255,.06);
+}
+.step:last-child .step-line { display: none; }
+
+/* Slot grid */
+.slot-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
+.slot {
+  padding: 8px 6px; border-radius: 10px; text-align: center;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(255,255,255,.07);
+  font-size: 11px; font-weight: 300;
+  color: rgba(255,255,255,.45); cursor: pointer;
+  transition: all .15s;
+}
+.slot:hover { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.15); color: rgba(255,255,255,.8); }
+.slot.sel { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.2); color: rgba(255,255,255,.9); }
+.slot.booked { background: rgba(255,61,90,.05); border-color: rgba(255,61,90,.12); color: rgba(255,61,90,.45); cursor: not-allowed; text-decoration: line-through; }
+
+/* Reason chips */
+.reason-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.r-chip {
+  padding: 7px 14px; border-radius: 999px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(255,255,255,.07);
+  font-size: 12px; font-weight: 300;
+  color: rgba(255,255,255,.4); cursor: pointer;
+  transition: all .15s;
+}
+.r-chip:hover { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.14); color: rgba(255,255,255,.7); }
+.r-chip.sel { background: rgba(0,212,255,.07); border-color: rgba(0,212,255,.2); color: rgba(0,212,255,.8); }
+
+/* Payment methods */
+.pay-opt {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px; border-radius: 12px;
+  background: rgba(255,255,255,.02);
+  border: 1px solid rgba(255,255,255,.06);
+  margin-bottom: 8px; cursor: pointer;
+  transition: all .15s;
+}
+.pay-opt:hover { background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.12); }
+.pay-opt.sel { background: rgba(0,212,255,.05); border-color: rgba(0,212,255,.15); }
+.pay-icon { font-size: 22px; }
+.pay-name { font-size: 13px; font-weight: 300; color: rgba(255,255,255,.65); }
+.pay-sub  { font-size: 10px; font-weight: 300; color: rgba(255,255,255,.3); }
+.pay-radio {
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.15);
+  margin-left: auto; display: flex; align-items: center; justify-content: center;
+}
+.pay-opt.sel .pay-radio::after {
+  content: ''; width: 8px; height: 8px; border-radius: 50%;
+  background: rgba(0,212,255,.8); display: block;
+}
+
+/* Confirm screen */
+.confirm-box {
+  background: rgba(0,255,136,.04);
+  border: 1px solid rgba(0,255,136,.15);
+  border-radius: 16px; padding: 24px; text-align: center;
+}
+.tracking-bar {
+  display: flex; align-items: center; gap: 0;
+  margin: 20px 0;
+}
+.track-step {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; position: relative;
+}
+.track-dot {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; color: rgba(255,255,255,.3);
+  margin-bottom: 5px; transition: all .5s;
+}
+.track-step.done .track-dot { background: rgba(0,255,136,.12); border-color: rgba(0,255,136,.3); color: rgba(0,255,136,.8); }
+.track-step.active .track-dot { background: rgba(0,212,255,.12); border-color: rgba(0,212,255,.3); color: rgba(0,212,255,.8); animation: track-pulse 1.5s infinite; }
+@keyframes track-pulse { 0%,100%{box-shadow:0 0 0 0 rgba(0,212,255,.3)}50%{box-shadow:0 0 0 6px rgba(0,212,255,0)} }
+.track-lbl { font-size: 9px; font-weight: 300; color: rgba(255,255,255,.3); text-align: center; letter-spacing: .3px; }
+.track-step.done .track-lbl { color: rgba(0,255,136,.6); }
+.track-step.active .track-lbl { color: rgba(0,212,255,.7); }
+.track-line { position: absolute; top: 11px; left: 50%; right: -50%; height: 1px; background: rgba(255,255,255,.06); }
+.track-step.done .track-line { background: rgba(0,255,136,.2); }
+.track-step:last-child .track-line { display: none; }
+
+/* ETA countdown */
+.eta-big {
+  font-family: 'Instrument Serif', serif;
+  font-style: italic; font-size: 52px;
+  color: rgba(0,212,255,.9); line-height: 1;
+  text-shadow: 0 0 30px rgba(0,212,255,.3);
+}
+
+/* Consultation type tabs */
+.consult-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+.ct {
+  flex: 1; padding: 12px; border-radius: 12px; text-align: center;
+  background: rgba(255,255,255,.02);
+  border: 1px solid rgba(255,255,255,.07);
+  cursor: pointer; transition: all .2s;
+}
+.ct:hover { background: rgba(255,255,255,.05); }
+.ct.sel { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.15); }
+.ct-icon { font-size: 22px; margin-bottom: 5px; }
+.ct-name { font-size: 12px; font-weight: 300; color: rgba(255,255,255,.55); }
+.ct.sel .ct-name { color: rgba(255,255,255,.85); }
+
+/* Section label */
+.sec-lbl {
+  font-size: 10px; font-weight: 300; color: rgba(255,255,255,.28);
+  letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px;
+}
+
+/* Filter bar */
+.filter-row { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.filter-chip {
+  padding: 6px 14px; border-radius: 999px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(255,255,255,.07);
+  font-size: 11px; font-weight: 300; color: rgba(255,255,255,.38);
+  cursor: pointer; transition: all .15s;
+}
+.filter-chip:hover, .filter-chip.on { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.15); color: rgba(255,255,255,.75); }
+
+/* Urgency selector */
+.urg-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+.urg-card {
+  padding: 14px 10px; border-radius: 12px; text-align: center;
+  cursor: pointer; transition: all .2s;
+  border: 1px solid rgba(255,255,255,.07);
+  background: rgba(255,255,255,.02);
+}
+.urg-card:hover { transform: translateY(-2px); }
+.urg-card.sel { border-color: rgba(255,255,255,.2); background: rgba(255,255,255,.06); }
+.urg-icon { font-size: 24px; margin-bottom: 6px; }
+.urg-name { font-size: 11px; font-weight: 400; color: rgba(255,255,255,.65); margin-bottom: 2px; }
+.urg-time { font-size: 10px; font-weight: 300; color: rgba(255,255,255,.3); }
+
+/* Input field */
+.inp-field {
+  width: 100%;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 12px;
+  padding: 12px 16px;
+  color: rgba(255,255,255,.75);
+  font-size: 13px; font-weight: 300;
+  outline: none; margin-bottom: 12px;
+  transition: border-color .2s;
+}
+.inp-field:focus { border-color: rgba(255,255,255,.18); }
+.inp-field::placeholder { color: rgba(255,255,255,.2); }
+textarea.inp-field { resize: none; height: 80px; }
+
+/* Big confirm button */
+.confirm-btn {
+  width: 100%; padding: 16px;
+  background: rgba(255,255,255,.07);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 14px; color: rgba(255,255,255,.8);
+  font-size: 15px; font-weight: 400; cursor: pointer;
+  transition: all .2s; margin-top: 8px;
+}
+.confirm-btn:hover { background: rgba(255,255,255,.11); }
+.confirm-btn.primary {
+  background: rgba(0,255,136,.08);
+  border-color: rgba(0,255,136,.2);
+  color: rgba(0,255,136,.85);
+}
+.confirm-btn.primary:hover { background: rgba(0,255,136,.13); }
+.confirm-btn.danger {
+  background: rgba(255,61,90,.09);
+  border-color: rgba(255,61,90,.2);
+  color: rgba(255,100,100,.85);
+}
+
+/* Rating stars */
+.stars-row { display: flex; gap: 8px; justify-content: center; font-size: 28px; cursor: pointer; margin: 10px 0; }
+.star-btn { transition: transform .15s; }
+.star-btn:hover { transform: scale(1.2); }
+
+/* Animation */
+@keyframes slideUp { from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)} }
+.anim { animation: slideUp .4s ease both; }
+.anim-d1 { animation-delay: .06s; }
+.anim-d2 { animation-delay: .12s; }
+
+/* Nearby map placeholder */
+.map-area {
+  height: 160px; border-radius: 16px;
+  background: linear-gradient(145deg, rgba(0,40,80,.3), rgba(0,20,40,.4));
+  border: 1px solid rgba(0,212,255,.1);
+  display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden; margin-bottom: 16px;
+}
+.map-pulse {
+  width: 16px; height: 16px; border-radius: 50%;
+  background: rgba(0,212,255,.6);
+  box-shadow: 0 0 0 0 rgba(0,212,255,.4);
+  animation: map-pulse 2s infinite;
+}
+@keyframes map-pulse { 0%{box-shadow:0 0 0 0 rgba(0,212,255,.4)}70%{box-shadow:0 0 0 20px rgba(0,212,255,0)}100%{box-shadow:0 0 0 0 rgba(0,212,255,0)} }
+.map-doc-pin {
+  position: absolute;
+  display: flex; flex-direction: column; align-items: center;
+  cursor: pointer;
+}
+.map-pin { font-size: 20px; filter: drop-shadow(0 2px 8px rgba(0,0,0,.5)); }
+.map-pin-name { font-size: 9px; font-weight: 300; color: rgba(255,255,255,.5); background: rgba(0,0,0,.5); padding: 1px 5px; border-radius: 4px; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="loader">
+  <svg class="loader-ecg" viewBox="0 0 200 60">
+    <polyline class="ecg-line" points="0,30 30,30 45,10 55,50 65,30 80,30 95,5 105,55 115,30 145,30 160,20 170,40 180,30 200,30"/>
+  </svg>
+  <div class="loader-word">Doctor Booking</div>
+  <div class="loader-sub">Finding doctors near you</div>
+</div>
+<div id="particles"></div>
+
+<!-- BOOKING MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal-sheet" id="modal-sheet">
+    <div class="modal-handle"></div>
+    <div id="modal-content"><!-- filled dynamically --></div>
+  </div>
+</div>
+
+<div class="app">
+{% from 'sidebar.html' import sidebar %}{{ sidebar('doctor_booking') }}
+<div class="main">
+<div class="topbar">
+  <div class="topbar-title">🏥 Emergency Doctor Booking</div>
+  <div class="topbar-right">
+    <span id="location-tag" style="font-size:11px;font-weight:300;color:rgba(255,255,255,.35);display:flex;align-items:center;gap:5px;">
+      📍 <span id="loc-text">Detecting location...</span>
+    </span>
+    <span class="live-badge"><div class="live-dot"></div> 24/7</span>
+  </div>
+</div>
+<div class="page-body">
+
+  <!-- SOS EMERGENCY BUTTON -->
+  <div class="sos-banner anim" onclick="openSOS()">
+    <div class="sos-icon">🚨</div>
+    <div class="sos-text">
+      <h3>Emergency? Book a Doctor in 10 Minutes</h3>
+      <p>Doctors available now — home visit or video call — within 10–30 min</p>
+    </div>
+    <div class="sos-arrow">→</div>
+  </div>
+
+  <!-- SEARCH + FILTER -->
+  <div class="search-bar anim">
+    <span style="font-size:16px;color:rgba(255,255,255,.25);">🔍</span>
+    <input type="text" id="doc-search" placeholder="Search by name, specialisation, symptom..." oninput="filterDocs()">
+    <span style="font-size:11px;font-weight:300;color:rgba(255,255,255,.25);">Filter</span>
+  </div>
+
+  <!-- CATEGORIES -->
+  <div class="cat-row anim">
+    {% for icon,label,key in [
+      ('🏠','Home Visit','home'),
+      ('📹','Video Call','video'),
+      ('🏥','Clinic','clinic'),
+      ('🚑','Emergency','emergency'),
+      ('❤️','Cardiologist','cardio'),
+      ('🧠','Neurologist','neuro'),
+      ('🩺','General','general'),
+      ('🦴','Orthopedic','ortho'),
+      ('👶','Pediatric','pedia'),
+      ('👩','Gynaecology','gynae'),
+      ('🧴','Dermatology','derma'),
+      ('🩸','Diabetes','diabetes'),
+    ] %}
+    <div class="cat-chip" data-key="{{ key }}" onclick="filterByKey('{{ key }}', this)">
+      <span class="ce">{{ icon }}</span>{{ label }}
+    </div>{% endfor %}
+  </div>
+
+  <!-- MAP -->
+  <div class="map-area anim">
+    <div style="position:absolute;inset:0;background:linear-gradient(45deg,rgba(0,30,60,.5),rgba(0,60,100,.3));"></div>
+    <!-- Grid lines to simulate map -->
+    <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(0,212,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,.04) 1px,transparent 1px);background-size:30px 30px;"></div>
+    <!-- User location -->
+    <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;">
+      <div class="map-pulse"></div>
+      <div style="font-size:9px;font-weight:300;color:rgba(0,212,255,.6);background:rgba(0,0,0,.6);padding:2px 6px;border-radius:4px;white-space:nowrap;">📍 You are here</div>
+    </div>
+    <!-- Doctor pins -->
+    <div class="map-doc-pin" style="top:25%;left:30%;" onclick="openBooking('dr_kumar')">
+      <div class="map-pin">👨‍⚕️</div>
+      <div class="map-pin-name">Dr. Kumar · 0.8km</div>
+    </div>
+    <div class="map-doc-pin" style="top:60%;left:70%;" onclick="openBooking('dr_priya')">
+      <div class="map-pin">👩‍⚕️</div>
+      <div class="map-pin-name">Dr. Priya · 1.2km</div>
+    </div>
+    <div class="map-doc-pin" style="top:30%;left:65%;" onclick="openBooking('dr_anand')">
+      <div class="map-pin">👨‍⚕️</div>
+      <div class="map-pin-name">Dr. Anand · 1.8km</div>
+    </div>
+    <div class="map-doc-pin" style="top:70%;left:25%;" onclick="openBooking('dr_sneha')">
+      <div class="map-pin">👩‍⚕️</div>
+      <div class="map-pin-name">Dr. Sneha · 2.1km</div>
+    </div>
+    <div style="position:absolute;top:8px;right:10px;font-size:10px;font-weight:300;color:rgba(0,212,255,.5);">🗺️ Live Map</div>
+  </div>
+
+  <!-- AVAILABLE NOW -->
+  <div class="sec-lbl anim">Available Right Now</div>
+  <div class="doc-grid anim">
+    {% set doctors = [
+      ('dr_kumar','👨‍⚕️','Dr. Rajesh Kumar','General Physician','available','now','⭐ 4.9','0.8 km','₹299','Home Visit, Video Call',True,'15 min'),
+      ('dr_priya','👩‍⚕️','Dr. Priya Sharma','Cardiologist','available','now','⭐ 4.8','1.2 km','₹499','Video Call, Clinic',True,'20 min'),
+      ('dr_anand','👨‍⚕️','Dr. Anand Rao','Pediatrician','soon','10 min','⭐ 4.7','1.8 km','₹399','Home Visit, Video Call',False,'25 min'),
+      ('dr_sneha','👩‍⚕️','Dr. Sneha Nair','Dermatologist','available','now','⭐ 4.9','2.1 km','₹349','Video Call',True,'30 min'),
+      ('dr_arjun','👨‍⚕️','Dr. Arjun Menon','Neurologist','busy','30 min','⭐ 4.6','2.4 km','₹599','Clinic',False,'35 min'),
+      ('dr_kavya','👩‍⚕️','Dr. Kavya Reddy','Gynaecologist','available','now','⭐ 5.0','2.8 km','₹449','Video Call, Clinic',True,'40 min'),
+    ] %}
+    {% for id,ava,name,spec,avstat,avtime,stars,dist,fee,modes,emg,eta in doctors %}
+    <div class="doc-card {% if avstat=='available' %}available{% endif %} doc-item" data-id="{{ id }}" data-spec="{{ spec.lower() }}" data-name="{{ name.lower() }}" data-avstat="{{ avstat }}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="doc-ava" style="background:rgba(255,255,255,.04);">{{ ava }}</div>
+          <div>
+            <div class="doc-name">{{ name }}</div>
+            <div class="doc-spec">{{ spec }}</div>
+          </div>
+        </div>
+        <div class="avail-badge {% if avstat=='available' %}av-now{% elif avstat=='soon' %}av-soon{% else %}av-busy{% endif %}">
+          {% if avstat=='available' %}● Now{% elif avstat=='soon' %}⏱ {{ avtime }}{% else %}Busy {{ avtime }}{% endif %}
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <div class="doc-stars">{{ stars }} <span style="color:rgba(255,255,255,.25);font-size:10px;">· {{ dist }}</span></div>
+        <div class="doc-eta">🚗 {{ eta }}</div>
+      </div>
+
+      <div style="font-size:10px;font-weight:300;color:rgba(255,255,255,.3);margin-bottom:8px;">{{ modes }}</div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div class="doc-fee">{{ fee }} <span>/ consult</span></div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        {% if emg %}
+        <button class="book-btn book-emg" onclick="openBooking('{{ id }}')" style="flex:.8;">🚨 Emergency</button>
+        {% endif %}
+        <button class="book-btn book-now" onclick="openBooking('{{ id }}')" style="flex:1;">Book Now →</button>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- SCHEDULE FOR LATER -->
+  <div class="sec-lbl mt24 anim">Schedule for Later</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:28px;" class="anim">
+    {% for icon,name,spec,time,fee in [
+      ('👨‍⚕️','Dr. Vikram Singh','Orthopedic','Available 6 PM today','₹549'),
+      ('👩‍⚕️','Dr. Meera Joshi','Endocrinologist','Available 7 PM today','₹499'),
+      ('👨‍⚕️','Dr. Ravi Pillai','Psychiatrist','Available 8 PM today','₹649'),
+    ] %}
+    <div class="doc-card" onclick="openBooking('sched_{{ loop.index }}')">
+      <div style="font-size:32px;margin-bottom:10px;">{{ icon }}</div>
+      <div class="doc-name" style="font-size:14px;">{{ name }}</div>
+      <div class="doc-spec">{{ spec }}</div>
+      <div style="font-size:11px;font-weight:300;color:rgba(0,212,255,.55);margin-top:8px;">🕕 {{ time }}</div>
+      <div class="doc-fee" style="font-size:16px;margin-top:6px;">{{ fee }}</div>
+      <button class="book-btn book-now" style="margin-top:10px;" onclick="openBooking('sched_{{ loop.index }}')">Schedule →</button>
+    </div>{% endfor %}
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <div style="background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05);border-radius:20px;padding:22px;" class="anim">
+    <div class="sec-lbl" style="margin-bottom:16px;">How It Works</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;text-align:center;">
+      {% for icon,step,desc in [
+        ('🔍','Choose Doctor','Pick by specialisation, availability, or distance'),
+        ('📋','Book & Fill','Select time, describe symptoms, pick payment'),
+        ('✅','Confirmed','Get real-time confirmation and doctor ETA'),
+        ('🏥','Consultation','Home visit, video call, or clinic visit'),
+      ] %}
+      <div>
+        <div style="font-size:28px;margin-bottom:8px;">{{ icon }}</div>
+        <div style="font-size:12px;font-weight:400;color:rgba(255,255,255,.65);margin-bottom:4px;">{{ step }}</div>
+        <div style="font-size:10px;font-weight:300;color:rgba(255,255,255,.28);line-height:1.5;">{{ desc }}</div>
+      </div>{% endfor %}
+    </div>
+  </div>
+
+</div>
+</div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   DOCTOR DATABASE
+   ═══════════════════════════════════════════ */
+const DOCTORS = {
+  dr_kumar:  { name:'Dr. Rajesh Kumar',  spec:'General Physician', emoji:'👨‍⚕️', stars:'4.9', dist:'0.8 km', fee:'₹299',  eta:'15 min', avail:true,  modes:['Home Visit','Video Call','Clinic'], exp:'12 years', lang:'Kannada, English, Hindi', edu:'MBBS, MD – AIIMS Delhi' },
+  dr_priya:  { name:'Dr. Priya Sharma',  spec:'Cardiologist',      emoji:'👩‍⚕️', stars:'4.8', dist:'1.2 km', fee:'₹499',  eta:'20 min', avail:true,  modes:['Video Call','Clinic'],            exp:'15 years', lang:'English, Hindi',          edu:'MBBS, DM Cardiology – NIMHANS' },
+  dr_anand:  { name:'Dr. Anand Rao',     spec:'Pediatrician',      emoji:'👨‍⚕️', stars:'4.7', dist:'1.8 km', fee:'₹399',  eta:'25 min', avail:false, modes:['Home Visit','Video Call'],       exp:'10 years', lang:'Kannada, Tamil, English',  edu:'MBBS, DCH – Manipal' },
+  dr_sneha:  { name:'Dr. Sneha Nair',    spec:'Dermatologist',     emoji:'👩‍⚕️', stars:'4.9', dist:'2.1 km', fee:'₹349',  eta:'30 min', avail:true,  modes:['Video Call'],                    exp:'8 years',  lang:'Malayalam, English',        edu:'MBBS, MD Dermatology' },
+  dr_arjun:  { name:'Dr. Arjun Menon',   spec:'Neurologist',       emoji:'👨‍⚕️', stars:'4.6', dist:'2.4 km', fee:'₹599',  eta:'35 min', avail:false, modes:['Clinic'],                        exp:'18 years', lang:'Malayalam, English, Hindi', edu:'MBBS, DM Neurology – NIMHANS' },
+  dr_kavya:  { name:'Dr. Kavya Reddy',   spec:'Gynaecologist',     emoji:'👩‍⚕️', stars:'5.0', dist:'2.8 km', fee:'₹449',  eta:'40 min', avail:true,  modes:['Video Call','Clinic'],            exp:'14 years', lang:'Telugu, Kannada, English',  edu:'MBBS, MS OBG – St Johns' },
+  sched_1:   { name:'Dr. Vikram Singh',  spec:'Orthopedic',        emoji:'👨‍⚕️', stars:'4.8', dist:'3.1 km', fee:'₹549',  eta:'Schedule', avail:false,modes:['Clinic'],                        exp:'20 years', lang:'Hindi, English',            edu:'MBBS, MS Ortho – AIIMS' },
+  sched_2:   { name:'Dr. Meera Joshi',   spec:'Endocrinologist',   emoji:'👩‍⚕️', stars:'4.7', dist:'3.5 km', fee:'₹499',  eta:'Schedule', avail:false,modes:['Video Call','Clinic'],            exp:'11 years', lang:'Hindi, Gujarati, English',  edu:'MBBS, MD Medicine, DNB Endocrinology' },
+  sched_3:   { name:'Dr. Ravi Pillai',   spec:'Psychiatrist',      emoji:'👨‍⚕️', stars:'4.9', dist:'3.8 km', fee:'₹649',  eta:'Schedule', avail:false,modes:['Video Call'],                    exp:'16 years', lang:'Malayalam, English',        edu:'MBBS, MD Psychiatry – NIMHANS' },
+};
+
+const SYMPTOMS = ['Fever','Headache','Chest Pain','Cough','Stomach Ache','Body Pain','Breathlessness','Dizziness','Nausea','Back Pain','Skin Rash','Joint Pain','Fatigue','High BP','Diabetes issue','Child sick','Eye problem','Ear pain'];
+const SLOTS = ['9:00 AM','9:30 AM','10:00 AM','10:30 AM','11:00 AM','11:30 AM','12:00 PM','2:00 PM','2:30 PM','3:00 PM','3:30 PM','4:00 PM','5:00 PM','5:30 PM','6:00 PM','6:30 PM','7:00 PM','7:30 PM'];
+const BOOKED_SLOTS = ['9:30 AM','11:00 AM','2:30 PM','5:00 PM'];
+
+let currentDoc = null;
+let bookingStep = 1;
+let selectedSlot = null;
+let selectedMode = null;
+let selectedReasons = [];
+let selectedPay = 'upi';
+let selectedUrgency = 'normal';
+let etaInterval = null;
+
+/* ═══════════════ MODAL ═══════════════ */
+function openModal(html){ document.getElementById('modal-content').innerHTML=html; document.getElementById('modal').classList.add('open'); }
+function closeModal(){ document.getElementById('modal').classList.remove('open'); if(etaInterval) clearInterval(etaInterval); }
+document.getElementById('modal').addEventListener('click',e=>{ if(e.target===document.getElementById('modal')) closeModal(); });
+
+/* ═══════════════ SOS ═══════════════ */
+function openSOS(){
+  openModal(`
+    <div style="text-align:center;margin-bottom:24px;">
+      <div style="font-size:52px;margin-bottom:10px;">🚨</div>
+      <div style="font-family:'Instrument Serif',serif;font-style:italic;font-size:24px;color:rgba(255,100,100,.9);margin-bottom:6px;">Emergency Booking</div>
+      <p style="font-size:13px;font-weight:300;color:rgba(255,255,255,.4);">A doctor will reach you in 10–30 minutes</p>
+    </div>
+    <div class="urg-grid">
+      <div class="urg-card sel" id="urg-emergency" onclick="selUrg('emergency')">
+        <div class="urg-icon">🚨</div>
+        <div class="urg-name">Emergency</div>
+        <div class="urg-time">10–15 min</div>
+      </div>
+      <div class="urg-card" id="urg-urgent" onclick="selUrg('urgent')">
+        <div class="urg-icon">⚡</div>
+        <div class="urg-name">Urgent</div>
+        <div class="urg-time">15–25 min</div>
+      </div>
+      <div class="urg-card" id="urg-normal" onclick="selUrg('normal')">
+        <div class="urg-icon">📅</div>
+        <div class="urg-name">Schedule</div>
+        <div class="urg-time">Choose time</div>
+      </div>
+    </div>
+    <div class="sec-lbl" style="margin-bottom:10px;">Describe emergency</div>
+    <textarea class="inp-field" id="sos-desc" placeholder="What is the emergency? e.g. Severe chest pain, high fever 104°F, child not breathing properly..."></textarea>
+    <div class="sec-lbl" style="margin-bottom:10px;">Your address</div>
+    <input type="text" class="inp-field" id="sos-addr" placeholder="Full address for home visit...">
+    <div class="sec-lbl" style="margin-bottom:10px;">Contact number</div>
+    <input type="tel" class="inp-field" id="sos-phone" placeholder="Mobile number for doctor to call...">
+    <button class="confirm-btn danger" onclick="confirmSOS()" style="margin-top:4px;">🚨 BOOK EMERGENCY DOCTOR NOW</button>
+    <div style="text-align:center;margin-top:10px;font-size:11px;font-weight:300;color:rgba(255,255,255,.25);">Or call ambulance directly</div>
+    <button class="confirm-btn" onclick="window.location.href='tel:108'" style="background:rgba(255,61,90,.06);border-color:rgba(255,61,90,.15);color:rgba(255,100,100,.7);margin-top:6px;">🚑 Call Ambulance — 108</button>
+  `);
+}
+
+function selUrg(u){
+  selectedUrgency=u;
+  document.querySelectorAll('.urg-card').forEach(c=>c.classList.remove('sel'));
+  document.getElementById('urg-'+u)?.classList.add('sel');
+}
+
+function confirmSOS(){
+  const desc=document.getElementById('sos-desc')?.value;
+  const addr=document.getElementById('sos-addr')?.value;
+  const phone=document.getElementById('sos-phone')?.value;
+  if(!desc||!addr||!phone){ alert('Please fill all fields.'); return; }
+  showConfirmed('dr_kumar', 'Home Visit', 'Emergency', '₹299', '12 min');
+}
+
+/* ═══════════════ BOOKING FLOW ═══════════════ */
+function openBooking(docId){
+  currentDoc = DOCTORS[docId] || DOCTORS['dr_kumar'];
+  bookingStep = 1;
+  selectedSlot = null;
+  selectedMode = null;
+  selectedReasons = [];
+  selectedPay = 'upi';
+  showStep1();
+}
+
+function showStep1(){
+  const d = currentDoc;
+  openModal(`
+    <div class="steps">
+      ${['Choose Type','Pick Time','Your Info','Payment','Confirm'].map((s,i)=>`
+        <div class="step ${i===0?'active':''}">
+          <div class="step-dot">${i+1}</div>
+          <div class="step-lbl">${s}</div>
+          <div class="step-line"></div>
+        </div>`).join('')}
+    </div>
+
+    <div style="display:flex;align-items:center;gap:14px;padding:16px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:14px;margin-bottom:20px;">
+      <div style="font-size:40px;">${d.emoji}</div>
+      <div style="flex:1;">
+        <div style="font-family:'Instrument Serif',serif;font-style:italic;font-size:18px;color:rgba(255,255,255,.85);">${d.name}</div>
+        <div style="font-size:11px;font-weight:300;color:rgba(255,255,255,.35);">${d.spec} · ⭐ ${d.stars} · ${d.dist}</div>
+        <div style="font-size:10px;font-weight:300;color:rgba(255,255,255,.28);margin-top:3px;">${d.edu}</div>
+      </div>
+      <div style="font-family:'Instrument Serif',serif;font-style:italic;font-size:22px;color:rgba(255,255,255,.7);">${d.fee}<div style="font-size:9px;font-weight:300;color:rgba(255,255,255,.3);font-family:'DM Sans',sans-serif;font-style:normal;">/consult</div></div>
+    </div>
+
+    <div class="sec-lbl">Consultation Type</div>
+    <div class="consult-tabs">
+      ${d.modes.map((m,i)=>{
+        const icons={'Home Visit':'🏠','Video Call':'📹','Clinic':'🏥'};
+        return `<div class="ct ${i===0?'sel':''}" id="ct-${i}" onclick="selMode('${m}',${i},${d.modes.length})">${icons[m]?`<div class="ct-icon">${icons[m]}</div>`:''}
+          <div class="ct-name">${m}</div>
+          <div style="font-size:9px;font-weight:300;color:rgba(255,255,255,.25);margin-top:3px;">${m==='Home Visit'?d.eta+' arrival':m==='Video Call'?'Instant connect':'At clinic'}</div>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <div class="sec-lbl">Select Symptoms</div>
+    <div class="reason-chips">
+      ${SYMPTOMS.map(s=>`<div class="r-chip" onclick="toggleReason('${s}',this)">${s}</div>`).join('')}
+    </div>
+
+    <button class="confirm-btn primary" onclick="showStep2()" style="margin-top:20px;">Continue →</button>
+    <button class="confirm-btn" onclick="closeModal()">Cancel</button>
+  `);
+  selectedMode = d.modes[0];
+}
+
+function selMode(mode, idx, total){
+  selectedMode=mode;
+  for(let i=0;i<total;i++) document.getElementById('ct-'+i)?.classList.remove('sel');
+  document.getElementById('ct-'+idx)?.classList.add('sel');
+}
+
+function toggleReason(r, el){
+  if(selectedReasons.includes(r)){ selectedReasons=selectedReasons.filter(x=>x!==r); el.classList.remove('sel'); }
+  else { selectedReasons.push(r); el.classList.add('sel'); }
+}
+
+function showStep2(){
+  const d = currentDoc;
+  const today = new Date(); const tomorrow = new Date(today); tomorrow.setDate(today.getDate()+1);
+  const fmt = dt => dt.toLocaleDateString('en-IN',{weekday:'short',month:'short',day:'numeric'});
+  openModal(`
+    <div class="steps">
+      ${['Choose Type','Pick Time','Your Info','Payment','Confirm'].map((s,i)=>`
+        <div class="step ${i<1?'done':i===1?'active':''}">
+          <div class="step-dot">${i<1?'✓':i+1}</div>
+          <div class="step-lbl">${s}</div>
+          <div class="step-line"></div>
+        </div>`).join('')}
+    </div>
+
+    <div class="sec-lbl">Select Date</div>
+    <div style="display:flex;gap:8px;margin-bottom:16px;">
+      ${[today, tomorrow, new Date(today.getTime()+2*86400000)].map((dt,i)=>`
+        <div class="slot ${i===0?'sel':''}" id="date-${i}" onclick="selDate(${i})" style="flex:1;padding:12px 8px;">
+          <div style="font-size:10px;font-weight:300;color:rgba(255,255,255,.4);">${dt.toLocaleDateString('en-IN',{weekday:'short'})}</div>
+          <div style="font-size:18px;font-weight:400;color:rgba(255,255,255,.8);">${dt.getDate()}</div>
+          <div style="font-size:9px;font-weight:300;color:rgba(255,255,255,.3);">${dt.toLocaleDateString('en-IN',{month:'short'})}</div>
+        </div>`).join('')}
+    </div>
+
+    <div class="sec-lbl">Select Time Slot</div>
+    <div class="slot-grid">
+      ${SLOTS.map(s=>`<div class="slot ${BOOKED_SLOTS.includes(s)?'booked':''}" id="slot-${s.replace(' ','_')}" onclick="${BOOKED_SLOTS.includes(s)?'':''('selSlot(\''+s+'\')'}">${s}</div>`).join('')}
+    </div>
+
+    <button class="confirm-btn primary" onclick="showStep3()" style="margin-top:20px;">Continue →</button>
+    <button class="confirm-btn" onclick="showStep1()">← Back</button>
+  `);
+  // Fix slot click handlers
+  SLOTS.forEach(s=>{
+    const el=document.getElementById('slot-'+s.replace(' ','_'));
+    if(el && !BOOKED_SLOTS.includes(s)) el.onclick=()=>selSlot(s);
+  });
+}
+
+function selDate(i){
+  for(let j=0;j<3;j++) document.getElementById('date-'+j)?.classList.remove('sel');
+  document.getElementById('date-'+i)?.classList.add('sel');
+}
+
+function selSlot(s){
+  selectedSlot=s;
+  document.querySelectorAll('.slot:not(.booked)').forEach(el=>el.classList.remove('sel'));
+  const el=document.getElementById('slot-'+s.replace(' ','_'));
+  if(el) el.classList.add('sel');
+}
+
+function showStep3(){
+  openModal(`
+    <div class="steps">
+      ${['Choose Type','Pick Time','Your Info','Payment','Confirm'].map((s,i)=>`
+        <div class="step ${i<2?'done':i===2?'active':''}">
+          <div class="step-dot">${i<2?'✓':i+1}</div>
+          <div class="step-lbl">${s}</div>
+          <div class="step-line"></div>
+        </div>`).join('')}
+    </div>
+    <div class="sec-lbl">Your Details</div>
+    <input type="text"  class="inp-field" id="pt-name"  placeholder="Full name *" value="{{ session.user_name }}">
+    <input type="tel"   class="inp-field" id="pt-phone" placeholder="Mobile number *">
+    <input type="number"class="inp-field" id="pt-age"   placeholder="Age *">
+    <div class="sec-lbl">Address ${selectedMode==='Home Visit'?'(for home visit) *':'(optional)'}:</div>
+    <input type="text"  class="inp-field" id="pt-addr"  placeholder="House/flat no, street, area, city...">
+    <div class="sec-lbl">Describe symptoms in detail</div>
+    <textarea class="inp-field" id="pt-notes" placeholder="e.g. Fever 102°F since yesterday, headache, body ache. No prior medical conditions..."></textarea>
+    <div class="sec-lbl" style="margin-top:4px;">Existing conditions (if any)</div>
+    <div class="reason-chips">
+      ${['Diabetes','Hypertension','Heart Disease','Asthma','Thyroid','None'].map(c=>`<div class="r-chip ${c==='None'?'sel':''}" onclick="this.classList.toggle('sel')">${c}</div>`).join('')}
+    </div>
+    <button class="confirm-btn primary" onclick="showStep4()" style="margin-top:20px;">Continue →</button>
+    <button class="confirm-btn" onclick="showStep2()">← Back</button>
+  `);
+}
+
+function showStep4(){
+  const name=document.getElementById('pt-name')?.value;
+  const phone=document.getElementById('pt-phone')?.value;
+  if(!name||!phone){ alert('Please enter your name and mobile number.'); return; }
+  const d=currentDoc;
+  openModal(`
+    <div class="steps">
+      ${['Choose Type','Pick Time','Your Info','Payment','Confirm'].map((s,i)=>`
+        <div class="step ${i<3?'done':i===3?'active':''}">
+          <div class="step-dot">${i<3?'✓':i+1}</div>
+          <div class="step-lbl">${s}</div>
+          <div class="step-line"></div>
+        </div>`).join('')}
+    </div>
+
+    <div style="background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:16px;margin-bottom:20px;">
+      <div class="sec-lbl" style="margin-bottom:10px;">Booking Summary</div>
+      ${[
+        ['Doctor', d.name],
+        ['Specialisation', d.spec],
+        ['Type', selectedMode || d.modes[0]],
+        ['Time', selectedSlot || 'Earliest available'],
+        ['Symptoms', selectedReasons.join(', ')||'Not specified'],
+      ].map(([k,v])=>`
+        <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:12px;font-weight:300;">
+          <span style="color:rgba(255,255,255,.3);">${k}</span>
+          <span style="color:rgba(255,255,255,.65);">${v}</span>
+        </div>`).join('')}
+      <div style="display:flex;justify-content:space-between;padding:10px 0 0;margin-top:4px;">
+        <span style="font-size:13px;font-weight:300;color:rgba(255,255,255,.4);">Consultation fee</span>
+        <span style="font-family:'Instrument Serif',serif;font-style:italic;font-size:20px;color:rgba(255,255,255,.8);">${d.fee}</span>
+      </div>
+    </div>
+
+    <div class="sec-lbl">Payment Method</div>
+    ${[
+      ['upi','📱','UPI / GPay / PhonePe','Instant payment'],
+      ['card','💳','Credit / Debit Card','Visa, Mastercard, RuPay'],
+      ['netbanking','🏦','Net Banking','All major banks'],
+      ['cash','💵','Pay at Consultation','Cash to doctor'],
+    ].map(([id,icon,name,sub])=>`
+      <div class="pay-opt ${id==='upi'?'sel':''}" id="pay-${id}" onclick="selPay('${id}')">
+        <div class="pay-icon">${icon}</div>
+        <div><div class="pay-name">${name}</div><div class="pay-sub">${sub}</div></div>
+        <div class="pay-radio"></div>
+      </div>`).join('')}
+
+    <button class="confirm-btn primary" onclick="processPayment()" style="margin-top:12px;">💳 Pay & Confirm Booking</button>
+    <button class="confirm-btn" onclick="showStep3()">← Back</button>
+  `);
+}
+
+function selPay(id){
+  selectedPay=id;
+  document.querySelectorAll('.pay-opt').forEach(e=>e.classList.remove('sel'));
+  document.getElementById('pay-'+id)?.classList.add('sel');
+}
+
+function processPayment(){
+  const d=currentDoc;
+  // Show processing
+  openModal(`
+    <div style="text-align:center;padding:40px 0;">
+      <div style="font-size:48px;margin-bottom:16px;animation:float 1s ease-in-out infinite;">⏳</div>
+      <div style="font-family:'Instrument Serif',serif;font-style:italic;font-size:22px;color:rgba(255,255,255,.7);margin-bottom:8px;">Processing Payment...</div>
+      <p style="font-size:13px;font-weight:300;color:rgba(255,255,255,.35);">Please wait, confirming your booking</p>
+    </div>`);
+  setTimeout(()=>showConfirmed(Object.keys(DOCTORS).find(k=>DOCTORS[k]===d)||'dr_kumar', selectedMode||d.modes[0], selectedSlot||'Earliest available', d.fee, d.eta), 2000);
+}
+
+function showConfirmed(docId, mode, slot, fee, eta){
+  const d=currentDoc||DOCTORS[docId]||DOCTORS['dr_kumar'];
+  let etaMins = parseInt(eta) || 15;
+  openModal(`
+    <div class="confirm-box">
+      <div style="font-size:52px;margin-bottom:10px;">✅</div>
+      <div style="font-family:'Instrument Serif',serif;font-style:italic;font-size:24px;color:rgba(0,255,136,.85);margin-bottom:4px;">Booking Confirmed!</div>
+      <div style="font-size:12px;font-weight:300;color:rgba(255,255,255,.4);">Booking ID: #SL${Math.floor(Math.random()*90000+10000)}</div>
+    </div>
+
+    <div style="text-align:center;margin:24px 0;">
+      <div style="font-size:11px;font-weight:300;color:rgba(255,255,255,.3);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;">${mode==='Home Visit'?'Doctor arriving in':'Connecting in'}</div>
+      <div class="eta-big" id="eta-countdown">${etaMins}:00</div>
+      <div style="font-size:12px;font-weight:300;color:rgba(255,255,255,.35);margin-top:4px;">${d.name} · ${d.spec}</div>
+    </div>
+
+    <div class="tracking-bar">
+      ${[
+        ['✓','Booked','done'],
+        ['→',mode==='Home Visit'?'En Route':'Preparing','active'],
+        ['📍',mode==='Home Visit'?'Nearby':'Ready',''],
+        ['🏥',mode==='Home Visit'?'Arrived':'Connected',''],
+      ].map(([icon,lbl,cls])=>`
+        <div class="track-step ${cls}">
+          <div class="track-dot">${icon}</div>
+          <div class="track-lbl">${lbl}</div>
+          <div class="track-line"></div>
+        </div>`).join('')}
+    </div>
+
+    <div style="background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:16px;margin-top:20px;">
+      ${[['Doctor',d.emoji+' '+d.name],['Specialisation',d.spec],['Type',mode],['Time',slot],['Amount Paid',fee]].map(([k,v])=>`
+        <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:12px;font-weight:300;">
+          <span style="color:rgba(255,255,255,.3);">${k}</span>
+          <span style="color:rgba(255,255,255,.65);">${v}</span>
+        </div>`).join('')}
+    </div>
+
+    <div style="display:flex;gap:10px;margin-top:16px;">
+      <button class="confirm-btn" onclick="callDoc()" style="flex:1;background:rgba(0,255,136,.06);border-color:rgba(0,255,136,.15);color:rgba(0,255,136,.75);">📞 Call Doctor</button>
+      <button class="confirm-btn" onclick="closeModal();showRating()" style="flex:1;">Done</button>
+    </div>
+    <button class="confirm-btn" onclick="cancelBooking()" style="background:rgba(255,61,90,.05);border-color:rgba(255,61,90,.12);color:rgba(255,100,100,.6);margin-top:4px;">Cancel Booking</button>
+  `);
+
+  // ETA countdown
+  let totalSecs = etaMins * 60;
+  etaInterval = setInterval(()=>{
+    totalSecs--;
+    if(totalSecs<=0){ clearInterval(etaInterval); document.getElementById('eta-countdown').textContent='Arrived!'; return; }
+    const m=Math.floor(totalSecs/60), s=totalSecs%60;
+    const el=document.getElementById('eta-countdown');
+    if(el) el.textContent=`${m}:${String(s).padStart(2,'0')}`;
+  },1000);
+}
+
+function callDoc(){ window.location.href='tel:+919876543210'; }
+function cancelBooking(){
+  if(confirm('Cancel this booking?')){
+    if(etaInterval) clearInterval(etaInterval);
+    closeModal();
+    alert('Booking cancelled. Refund will be processed in 3–5 business days.');
+  }
+}
+function showRating(){
+  openModal(`
+    <div style="text-align:center;padding:20px 0;">
+      <div style="font-size:40px;margin-bottom:12px;">⭐</div>
+      <div style="font-family:'Instrument Serif',serif;font-style:italic;font-size:22px;color:rgba(255,255,255,.75);margin-bottom:6px;">Rate Your Experience</div>
+      <p style="font-size:13px;font-weight:300;color:rgba(255,255,255,.35);margin-bottom:20px;">How was your consultation with ${currentDoc?.name}?</p>
+      <div class="stars-row" id="stars-row">
+        ${[1,2,3,4,5].map(i=>`<div class="star-btn" onclick="rateStar(${i})">⭐</div>`).join('')}
+      </div>
+      <textarea class="inp-field" id="review-text" placeholder="Write a review (optional)..." style="margin-top:16px;"></textarea>
+      <button class="confirm-btn primary" onclick="submitRating()" style="margin-top:8px;">Submit Review</button>
+      <button class="confirm-btn" onclick="closeModal()">Skip</button>
+    </div>`);
+}
+let userRating=0;
+function rateStar(n){
+  userRating=n;
+  const stars=document.querySelectorAll('.star-btn');
+  stars.forEach((s,i)=>s.textContent=i<n?'⭐':'☆');
+}
+function submitRating(){ alert('Thank you for your feedback! 🙏'); closeModal(); }
+
+/* ═════ FILTER ═════ */
+function filterDocs(){
+  const q=document.getElementById('doc-search').value.toLowerCase();
+  document.querySelectorAll('.doc-item').forEach(card=>{
+    const name=card.dataset.name; const spec=card.dataset.spec;
+    card.style.display=(name.includes(q)||spec.includes(q))?'':'none';
+  });
+}
+function filterByKey(key,el){
+  document.querySelectorAll('.cat-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.doc-item').forEach(card=>{
+    const spec=card.dataset.spec; const avstat=card.dataset.avstat;
+    if(key==='home'||key==='video'||key==='clinic'||key==='emergency') card.style.display='';
+    else if(key==='general') card.style.display=spec.includes('general')||spec.includes('physician')?'':'none';
+    else if(key==='cardio')  card.style.display=spec.includes('cardio')?'':'none';
+    else if(key==='neuro')   card.style.display=spec.includes('neuro')?'':'none';
+    else if(key==='ortho')   card.style.display=spec.includes('ortho')?'':'none';
+    else if(key==='pedia')   card.style.display=spec.includes('pedia')?'':'none';
+    else if(key==='gynae')   card.style.display=spec.includes('gynae')||spec.includes('gyn')?'':'none';
+    else if(key==='derma')   card.style.display=spec.includes('derma')?'':'none';
+    else if(key==='diabetes')card.style.display=spec.includes('endo')||spec.includes('diab')?'':'none';
+    else card.style.display='';
+  });
+}
+
+/* ═════ LOCATION ═════ */
+document.addEventListener('DOMContentLoaded',()=>{
+  if(navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(pos=>{
+      document.getElementById('loc-text').textContent='Bangalore, KA';
+    }, ()=>{
+      document.getElementById('loc-text').textContent='Bangalore, KA';
+    });
+  } else {
+    document.getElementById('loc-text').textContent='Bangalore, KA';
+  }
+});
+</script>
+<script src="/static/js/main.js"></script>
+</body>
+</html>

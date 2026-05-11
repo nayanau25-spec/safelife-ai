@@ -1,0 +1,528 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>AI Doctor – SafeLife AI</title>
+<link rel="stylesheet" href="/static/css/style.css">
+<style>
+.doc-hero{background:linear-gradient(135deg,#0a1f4e,#071428);border:1px solid rgba(0,229,255,.2);border-radius:16px;padding:28px;text-align:center;margin-bottom:20px;}
+.doc-av-big{width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,#00e5ff,#0070ff);display:flex;align-items:center;justify-content:center;font-size:40px;margin:0 auto 14px;animation:pulse-glow 2.5s infinite;}
+.spec-btn{padding:9px 12px;border:1px solid #0e2a50;border-radius:10px;background:#071428;color:#8ab0cc;cursor:pointer;font-size:12px;transition:all .15s;display:flex;align-items:center;gap:6px;width:100%;}
+.spec-btn:hover,.spec-btn.active{border-color:#00e5ff;color:#00e5ff;background:rgba(0,229,255,.06);}
+.chat-win{height:440px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;background:rgba(0,0,0,.25);border-radius:12px;border:1px solid #0e2a50;margin-bottom:14px;}
+.chat-win::-webkit-scrollbar{width:4px;}
+.chat-win::-webkit-scrollbar-thumb{background:#0e2a50;border-radius:2px;}
+.msg{display:flex;gap:10px;max-width:86%;animation:msgIn .3s ease;}
+.msg.user{margin-left:auto;flex-direction:row-reverse;}
+.av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.msg.bot .av{background:rgba(0,229,255,.12);border:1px solid rgba(0,229,255,.25);}
+.msg.user .av{background:rgba(0,100,255,.2);border:1px solid rgba(0,100,255,.3);}
+.bubble{padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.6;}
+.msg.bot .bubble{background:#0f2050;border:1px solid #0e2a50;color:#8ab0cc;border-radius:4px 12px 12px 12px;}
+.msg.user .bubble{background:rgba(0,100,255,.12);border:1px solid rgba(0,100,255,.2);color:#e8f4ff;border-radius:12px 4px 12px 12px;}
+
+/* ── MIC BUTTON ── */
+.mic-btn{
+  width:52px;height:52px;border-radius:50%;border:2px solid #0e2a50;
+  background:#071428;cursor:pointer;font-size:20px;
+  transition:all .2s;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+}
+.mic-btn:hover{border-color:#00e5ff;}
+.mic-btn.listening{
+  background:rgba(255,61,90,.15);
+  border-color:#ff3d5a;
+  animation:mic-pulse 1s infinite;
+  font-size:18px;
+}
+.mic-btn.speaking{
+  background:rgba(0,229,255,.1);
+  border-color:#00e5ff;
+}
+@keyframes mic-pulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(255,61,90,.4);}
+  50%{box-shadow:0 0 0 10px rgba(255,61,90,0);}
+}
+
+/* ── SPEAKING WAVE ── */
+.speak-wave{
+  display:none;align-items:center;gap:3px;height:20px;
+  padding:8px 14px;background:rgba(0,229,255,.06);
+  border-radius:8px;margin-bottom:10px;
+}
+.speak-wave.on{display:flex;}
+.sw{width:3px;border-radius:2px;background:#00e5ff;}
+.sw:nth-child(1){animation:sw 0.8s 0s infinite ease-in-out;}
+.sw:nth-child(2){animation:sw 0.8s .1s infinite ease-in-out;}
+.sw:nth-child(3){animation:sw 0.8s .2s infinite ease-in-out;}
+.sw:nth-child(4){animation:sw 0.8s .3s infinite ease-in-out;}
+.sw:nth-child(5){animation:sw 0.8s .4s infinite ease-in-out;}
+@keyframes sw{0%,100%{height:4px}50%{height:18px}}
+
+.speak-label{font-size:11px;color:#00e5ff;margin-left:8px;}
+
+/* ── STATUS BAR ── */
+.voice-status-bar{
+  padding:8px 14px;border-radius:8px;font-size:12px;
+  margin-bottom:10px;display:flex;align-items:center;gap:8px;
+}
+.vsb-idle{background:rgba(58,90,122,.1);border:1px solid #0e2a50;color:#3a5a7a;}
+.vsb-listening{background:rgba(255,61,90,.08);border:1px solid rgba(255,61,90,.2);color:#ff8099;}
+.vsb-thinking{background:rgba(255,214,0,.08);border:1px solid rgba(255,214,0,.2);color:#ffd600;}
+.vsb-speaking{background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.2);color:#00e5ff;}
+
+.sym-tag{padding:5px 10px;border-radius:20px;border:1px solid #0e2a50;background:#071428;
+  color:#3a5a7a;font-size:11px;cursor:pointer;transition:all .15s;display:inline-block;margin:3px;}
+.sym-tag:hover{border-color:#00e5ff;color:#00e5ff;}
+
+.tts-toggle-btn{
+  padding:6px 14px;border-radius:20px;border:1px solid #0e2a50;
+  background:transparent;color:#8ab0cc;font-size:12px;cursor:pointer;transition:all .15s;
+}
+.tts-toggle-btn.on{border-color:rgba(0,255,136,.3);color:#00ff88;background:rgba(0,255,136,.06);}
+</style>
+</head>
+<body>
+<div id="loader"><div class="loader-heart">🫀</div><div class="loader-bar"><div class="loader-fill"></div></div><div class="loader-text">Connecting AI Doctor...</div></div>
+<div id="particles"></div>
+<div class="app">
+{% from 'sidebar.html' import sidebar %}{{ sidebar('ai_doctor') }}
+<div class="main">
+<div class="topbar">
+  <div class="topbar-title">🤖 AI Doctor Consultation</div>
+  <div class="topbar-right">
+    <button class="tts-toggle-btn on" id="tts-btn" onclick="toggleTTS()">🔊 Voice On</button>
+    <span class="live-badge">Voice + AI</span>
+  </div>
+</div>
+<div class="page-body">
+<div class="g2 anim" style="align-items:start;">
+
+<!-- LEFT -->
+<div>
+  <!-- HERO -->
+  <div class="doc-hero">
+    <div class="doc-av-big">🤖</div>
+    <div style="font-family:var(--font-h);font-size:20px;font-weight:800;color:#e8f4ff;">Dr. SafeLife AI</div>
+    <div style="font-size:12px;color:#00e5ff;margin:4px 0;">AI Medical Consultant • Voice Enabled</div>
+    <div style="font-size:11px;color:#3a5a7a;">Available 24/7 • Free • Private</div>
+    <div style="margin-top:14px;padding:10px;background:rgba(0,229,255,.06);border-radius:8px;">
+      <div style="font-size:11px;color:#8ab0cc;">🎤 <b>How to use voice:</b> Click 🎤 button → speak your symptom → AI replies by voice</div>
+      <div style="font-size:11px;color:#ff8099;margin-top:4px;">⚠️ Voice works best in <b>Google Chrome</b> browser</div>
+    </div>
+  </div>
+
+  <!-- SPECIALIZATION -->
+  <div class="card mb16">
+    <div class="card-title">🏥 Specialization</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+      {% for icon,spec,sid in [
+        ('❤️','Cardiologist','cardio'),
+        ('🧠','Neurologist','neuro'),
+        ('🩸','Diabetologist','diabetes'),
+        ('🫁','Pulmonologist','pulmo'),
+        ('🦴','Orthopedic','ortho'),
+        ('🧴','Dermatologist','derma'),
+        ('🦋','Endocrinologist','endo'),
+        ('👶','Pediatrician','pedia'),
+        ('🩺','General','general'),
+        ('👩','Gynaecologist','gynae'),
+      ] %}
+      <button class="spec-btn" id="sp-{{sid}}" onclick="setSpec('{{sid}}','{{spec}}','{{icon}}')">{{icon}} {{spec}}</button>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- QUICK SYMPTOMS -->
+  <div class="card">
+    <div class="card-title">⚡ Quick Symptoms</div>
+    <div style="display:flex;flex-wrap:wrap;">
+      {% for s in ['Fever','Headache','Chest Pain','Cough','Fatigue','Nausea','Back Pain','Joint Pain','Dizziness','Breathlessness','Stomach Pain','Skin Rash','Hair Loss','Weight Gain','Insomnia','Anxiety','High BP','Frequent Urination'] %}
+      <span class="sym-tag" onclick="quickSend('{{s}}')">{{s}}</span>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- RIGHT: CHAT -->
+<div class="card">
+  <div class="card-title">💬 Consultation Chat</div>
+
+  <!-- SPEAKING WAVE -->
+  <div class="speak-wave" id="speak-wave">
+    <div class="sw" style="height:4px;"></div>
+    <div class="sw" style="height:8px;"></div>
+    <div class="sw" style="height:16px;"></div>
+    <div class="sw" style="height:8px;"></div>
+    <div class="sw" style="height:4px;"></div>
+    <span class="speak-label">Dr. SafeLife is speaking...</span>
+    <button onclick="stopSpeak()" style="margin-left:auto;background:none;border:none;color:#ff3d5a;cursor:pointer;font-size:14px;">⏹ Stop</button>
+  </div>
+
+  <!-- STATUS BAR -->
+  <div class="voice-status-bar vsb-idle" id="vstatus">
+    🎤 Click the microphone button below to speak
+  </div>
+
+  <!-- CHAT WINDOW -->
+  <div class="chat-win" id="chat-win">
+    <div class="msg bot">
+      <div class="av">🤖</div>
+      <div class="bubble">
+        👋 Hello <strong>{{ session.user_name }}</strong>! I'm Dr. SafeLife AI.<br><br>
+        🎤 <b>I can hear and speak!</b> Click the microphone button to ask by voice, or type below.<br><br>
+        Select a specialization and describe your symptoms for medical guidance. 🏥<br><br>
+        <span style="color:#ffd600;">⚠️ For informational purposes only. Always see a real doctor for diagnosis.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK QUESTIONS -->
+  <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px;">
+    {% for q in ['What are my symptoms?','Is this serious?','When to see doctor?','What tests needed?','Home remedies?','Prevention tips'] %}
+    <span class="sym-tag" onclick="quickSend('{{q}}')">{{q}}</span>
+    {% endfor %}
+  </div>
+
+  <!-- INPUT + MIC -->
+  <div style="display:flex;gap:8px;align-items:center;">
+    <input type="text" id="chat-inp"
+      placeholder="Type symptom or question... or click 🎤"
+      style="flex:1;background:#0f2050;border:1px solid #0e2a50;border-radius:10px;
+             padding:13px 16px;color:#e8f4ff;font-size:14px;outline:none;
+             transition:border-color .2s;"
+      onfocus="this.style.borderColor='#00e5ff'"
+      onblur="this.style.borderColor='#0e2a50'"
+      onkeydown="if(event.key==='Enter')send()">
+
+    <button class="mic-btn" id="mic-btn" onclick="handleMic()" title="Click to speak (Chrome)">🎤</button>
+    <button onclick="send()" style="background:linear-gradient(135deg,#00e5ff,#0070ff);color:#fff;border:none;
+      padding:13px 18px;border-radius:10px;font-size:16px;cursor:pointer;">➤</button>
+  </div>
+  <div style="font-size:11px;color:#3a5a7a;margin-top:6px;">
+    🎤 Microphone requires Google Chrome browser • 🔊 Toggle voice output above
+  </div>
+</div>
+
+</div>
+</div>
+</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+//  KNOWLEDGE BASE
+// ═══════════════════════════════════════
+const KB = {
+  'fever':          '🌡️ <b>Fever Guide:</b><br>• 37.5–38°C: Rest, fluids, paracetamol 500mg<br>• 38–39°C: See doctor within 24 hours<br>• Above 39°C: See doctor immediately<br>• <span style="color:#ff3d5a;">Danger signs: breathing difficulty, severe headache, rash → Call 108</span>',
+  'headache':       '🧠 <b>Headache Types:</b><br>• Tension: Rest, water, paracetamol<br>• Migraine: Throbbing, nausea, light sensitivity → neurologist<br>• Sudden severe headache → Emergency!<br>• Chronic headaches → evaluation needed',
+  'chest pain':     '❤️ <b>⚠️ CHEST PAIN:</b><br>• Sudden severe → <b style="color:#ff3d5a;">CALL 108 NOW</b><br>• Left side radiating to arm/jaw → cardiac emergency<br>• Breathing-related → respiratory cause<br>• Position-related → musculoskeletal',
+  'cough':          '🫁 <b>Cough Guide:</b><br>• Dry cough 3+ weeks → chest X-ray needed<br>• Productive with fever → bacterial infection<br>• Blood in cough → doctor immediately<br>• Night cough → asthma or GERD',
+  'fatigue':        '😴 <b>Fatigue Causes:</b><br>• Test: Iron, B12, Vitamin D, TSH<br>• Sleep 7–9 hours consistently<br>• Anaemia is most common cause<br>• Persistent 2+ weeks → full blood count test',
+  'nausea':         '🤢 <b>Nausea/Vomiting:</b><br>• Drink ORS to prevent dehydration<br>• Eat small bland meals (banana, rice, toast)<br>• With severe stomach pain → doctor<br>• Vomiting blood → emergency immediately',
+  'back pain':      '🦴 <b>Back Pain:</b><br>• Hot compress 15–20 min, 3x daily<br>• Gentle walking helps more than bed rest<br>• Ibuprofen for pain relief<br>• Physiotherapy if persists 2+ weeks',
+  'joint pain':     '🦴 <b>Joint Pain:</b><br>• Uric acid test to check for gout<br>• Morning stiffness 1+ hour → rheumatoid arthritis check<br>• Anti-inflammatory foods: turmeric, ginger, omega-3<br>• See orthopedic if severe',
+  'dizziness':      '💫 <b>Dizziness:</b><br>• Low BP: drink water, rise slowly<br>• Room spinning (vertigo) → ENT doctor<br>• With chest pain → emergency<br>• Check blood sugar if diabetic',
+  'breathlessness': '🫁 <b>Breathlessness:</b><br>• Sudden severe → <b style="color:#ff3d5a;">Call 108 immediately</b><br>• With chest pain → cardiac emergency<br>• Gradual → asthma or heart check<br>• At night → possible sleep apnea',
+  'diabetes':       '🩸 <b>Diabetes:</b><br>• Target HbA1c under 7% for diabetics<br>• Fasting sugar normal: 70–100 mg/dL<br>• Low GI diet: avoid white rice, sugar<br>• Exercise 30 min daily lowers blood sugar',
+  'high bp':        '🩺 <b>High Blood Pressure:</b><br>• Normal: below 120/80 mmHg<br>• Reduce salt, fried food, alcohol<br>• Exercise 30 min, 5 days/week<br>• Never skip BP medicine',
+  'anxiety':        '🧠 <b>Anxiety:</b><br>• Deep breathing: 4 in, 4 hold, 6 out<br>• Exercise reduces anxiety by 40%<br>• Limit caffeine and alcohol<br>• CBT therapy is very effective',
+  'skin rash':      '🧴 <b>Skin Rash:</b><br>• Allergic: cetirizine antihistamine tablet<br>• Spreading with fever → doctor immediately<br>• Heat rash: loose cotton clothing, cool area<br>• Fungal: antifungal cream',
+  'hair loss':      '💆 <b>Hair Loss:</b><br>• Test: Iron, Ferritin, B12, TSH, Vitamin D<br>• Stress-related reverses in 3–6 months<br>• PCOS in women → hormonal check<br>• Biotin supplement may help',
+  'weight gain':    '⚖️ <b>Weight Gain:</b><br>• Check TSH — hypothyroidism causes weight gain<br>• Check fasting insulin and blood sugar<br>• 500 calorie deficit daily = 0.5 kg/week safe loss<br>• Strength training boosts metabolism',
+  'insomnia':       '😴 <b>Sleep Issues:</b><br>• Fixed sleep and wake time every day<br>• No screens 1 hour before bed<br>• Bedroom cool 18–20°C, dark, quiet<br>• No caffeine after 2 PM',
+  'stomach pain':   '🫁 <b>Stomach Pain:</b><br>• Mild: light diet, ORS, rest<br>• With fever and vomiting → could be food poisoning<br>• Severe sudden pain → emergency<br>• Chronic pain → gastroenterologist',
+  'frequent urination': '🚱 <b>Frequent Urination:</b><br>• Check blood sugar (diabetes is common cause)<br>• UTI signs: burning, cloudy urine → antibiotics needed<br>• In men over 45 → prostate check<br>• Avoid caffeine and alcohol',
+  'what are my symptoms': '📋 Please describe your symptoms in detail. For example: "I have fever and headache for 2 days" or "I have chest pain when I breathe." The more detail you give, the better guidance I can provide.',
+  'is this serious': '🏥 I need to know your specific symptoms to assess severity. Please describe what you are experiencing. If you have chest pain, difficulty breathing, or loss of consciousness → <b style="color:#ff3d5a;">Call 108 immediately.</b>',
+  'when to see doctor': '🩺 See a doctor if: symptoms last more than 3 days, fever above 38°C, severe or worsening pain, difficulty breathing, blood in urine/stool/vomit, or if you feel something is seriously wrong.',
+  'what tests needed': '🧪 Common recommended tests:<br>• CBC (Complete Blood Count)<br>• Blood Sugar Fasting and HbA1c<br>• Lipid Profile (cholesterol)<br>• Thyroid (TSH)<br>• Vitamin D and B12<br>• Kidney and liver function<br>Consult your doctor for specific tests based on your symptoms.',
+  'home remedies': '🌿 General home remedies:<br>• Fever: paracetamol, cool compress, plenty of fluids<br>• Cough: honey + ginger + warm water<br>• Cold: steam inhalation, warm saline gargle<br>• Headache: rest, hydration, cold compress<br>• Stomach: ginger tea, ORS, light diet<br>• Joint pain: turmeric milk, hot compress',
+  'prevention tips': '🛡️ Stay healthy with these habits:<br>• Exercise 30 minutes daily<br>• Drink 2.5 litres of water<br>• Sleep 7–9 hours each night<br>• Eat vegetables and fruits daily<br>• Annual health checkup<br>• No smoking, limited alcohol<br>• Manage stress with meditation',
+  'default': '🤖 I understand your concern. Please describe your symptoms in more detail so I can give better guidance.<br><br>📋 Monitor symptoms for 24–48 hours<br>💊 Avoid self-medication without advice<br>🩺 See a specialist if symptoms worsen<br>🚨 Emergency signs → Call 108 immediately'
+};
+
+// ═══════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════
+let ttsOn = true;
+let isListening = false;
+let recognition = null;
+const synth = window.speechSynthesis;
+
+// ═══════════════════════════════════════
+//  UI HELPERS
+// ═══════════════════════════════════════
+function setStatus(text, cls) {
+  const el = document.getElementById('vstatus');
+  el.textContent = text;
+  el.className = 'voice-status-bar ' + cls;
+}
+
+function addMsg(text, role) {
+  const win = document.getElementById('chat-win');
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+  div.innerHTML = `<div class="av">${role==='bot'?'🤖':'👤'}</div><div class="bubble">${text}</div>`;
+  win.appendChild(div);
+  win.scrollTop = win.scrollHeight;
+}
+
+function showTyping() {
+  const win = document.getElementById('chat-win');
+  const div = document.createElement('div');
+  div.className = 'msg bot'; div.id = 'typing';
+  div.innerHTML = `<div class="av">🤖</div><div class="bubble" style="color:#3a5a7a;">
+    <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#3a5a7a;animation:typedot 1.2s infinite;margin:0 2px;vertical-align:middle;"></span>
+    <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#3a5a7a;animation:typedot 1.2s .2s infinite;margin:0 2px;vertical-align:middle;"></span>
+    <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#3a5a7a;animation:typedot 1.2s .4s infinite;margin:0 2px;vertical-align:middle;"></span>
+  </div>`;
+  win.appendChild(div);
+  win.scrollTop = win.scrollHeight;
+}
+
+function getReply(msg) {
+  const m = msg.toLowerCase().trim();
+  for (const [key, val] of Object.entries(KB)) {
+    if (m.includes(key)) return val;
+  }
+  if (m.includes('hello') || m.includes('hi') || m.includes('good'))
+    return '👋 Hello! I am Dr. SafeLife AI. Please select a specialization and describe your symptoms for medical guidance.';
+  if (m.includes('thank'))
+    return '😊 You are welcome! Please remember to consult a real doctor for proper diagnosis and treatment. Stay healthy!';
+  if (m.includes('emergency') || m.includes('urgent'))
+    return '🚨 For medical emergencies call <b style="color:#ff3d5a;">108</b> immediately. Do not delay emergency care for online consultation.';
+  return KB['default'];
+}
+
+// ═══════════════════════════════════════
+//  SEND MESSAGE
+// ═══════════════════════════════════════
+function send() {
+  const inp = document.getElementById('chat-inp');
+  const msg = inp.value.trim();
+  if (!msg) return;
+  inp.value = '';
+  addMsg(msg, 'user');
+  setStatus('🤔 Dr. SafeLife is thinking...', 'vsb-thinking');
+  showTyping();
+  setTimeout(() => {
+    document.getElementById('typing')?.remove();
+    const reply = getReply(msg);
+    addMsg(reply, 'bot');
+    speak(reply);
+  }, 900);
+}
+
+function quickSend(text) {
+  document.getElementById('chat-inp').value = text;
+  send();
+}
+
+// ═══════════════════════════════════════
+//  TEXT TO SPEECH
+// ═══════════════════════════════════════
+function speak(html) {
+  if (!ttsOn) { setStatus('🎤 Click mic to speak', 'vsb-idle'); return; }
+  synth.cancel();
+  // Strip HTML tags for speech
+  const clean = html
+    .replace(/<br\s*\/?>/gi, '. ')
+    .replace(/<b>/gi, '').replace(/<\/b>/gi, '')
+    .replace(/<[^>]*>/g, '')
+    .replace(/•/g, '')
+    .replace(/[🌡️🧠❤️🫁😴🤢🦴💫🩸🩺🧴💆⚖️🚱🌿🛡️🏥🤖📋🧪]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (!clean) { setStatus('🎤 Click mic to speak', 'vsb-idle'); return; }
+
+  const utt = new SpeechSynthesisUtterance(clean);
+  utt.lang   = 'en-IN';
+  utt.rate   = 0.88;
+  utt.pitch  = 1.0;
+  utt.volume = 1.0;
+
+  // Load voices properly
+  function doSpeak() {
+    const voices = synth.getVoices();
+    if (voices.length > 0) {
+      const preferred =
+        voices.find(v => v.lang === 'en-IN') ||
+        voices.find(v => v.lang === 'en-GB') ||
+        voices.find(v => v.lang.startsWith('en') && v.name.includes('Female')) ||
+        voices.find(v => v.lang.startsWith('en'));
+      if (preferred) utt.voice = preferred;
+    }
+    utt.onstart = () => {
+      document.getElementById('speak-wave').classList.add('on');
+      setStatus('🔊 Dr. SafeLife is speaking...', 'vsb-speaking');
+    };
+    utt.onend = utt.onerror = () => {
+      document.getElementById('speak-wave').classList.remove('on');
+      setStatus('🎤 Click mic to speak', 'vsb-idle');
+    };
+    synth.speak(utt);
+  }
+
+  // Chrome loads voices async
+  if (synth.getVoices().length === 0) {
+    synth.onvoiceschanged = doSpeak;
+  } else {
+    doSpeak();
+  }
+}
+
+function stopSpeak() {
+  synth.cancel();
+  document.getElementById('speak-wave').classList.remove('on');
+  setStatus('🎤 Click mic to speak', 'vsb-idle');
+}
+
+function toggleTTS() {
+  ttsOn = !ttsOn;
+  const btn = document.getElementById('tts-btn');
+  btn.textContent = ttsOn ? '🔊 Voice On' : '🔇 Voice Off';
+  btn.className   = ttsOn ? 'tts-toggle-btn on' : 'tts-toggle-btn';
+  if (!ttsOn) stopSpeak();
+}
+
+// ═══════════════════════════════════════
+//  SPEECH RECOGNITION (MIC)
+// ═══════════════════════════════════════
+function handleMic() {
+  if (isListening) {
+    stopListen();
+    return;
+  }
+
+  // Check support
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    alert('Voice input is not supported in this browser.\n\nPlease use Google Chrome for voice features.\n\nYou can still type your symptoms in the text box below.');
+    return;
+  }
+
+  startListen();
+}
+
+function startListen() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SpeechRecognition();
+  recognition.lang = 'en-IN';
+  recognition.continuous = false;
+  recognition.interimResults = true;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = () => {
+    isListening = true;
+    stopSpeak(); // stop AI speaking when user starts
+    const btn = document.getElementById('mic-btn');
+    btn.classList.add('listening');
+    btn.textContent = '🔴';
+    setStatus('🎙️ Listening... speak your symptom clearly', 'vsb-listening');
+  };
+
+  recognition.onresult = (event) => {
+    let interim = '';
+    let final = '';
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const t = event.results[i][0].transcript;
+      if (event.results[i].isFinal) final += t;
+      else interim += t;
+    }
+    document.getElementById('chat-inp').value = final || interim;
+    if (final) {
+      stopListen();
+      setTimeout(() => send(), 200);
+    }
+  };
+
+  recognition.onerror = (event) => {
+    stopListen();
+    let msg = '🎤 Click mic to speak';
+    if (event.error === 'not-allowed') {
+      msg = '⛔ Mic blocked — allow microphone in Chrome settings';
+      alert('Microphone access blocked!\n\nTo fix:\n1. Click the 🔒 icon in Chrome address bar\n2. Set Microphone to "Allow"\n3. Refresh the page\n4. Try again');
+    } else if (event.error === 'no-speech') {
+      msg = '⚠️ No speech detected — try again';
+    } else if (event.error === 'network') {
+      msg = '⚠️ Network error — check internet connection';
+    }
+    setStatus(msg, 'vsb-idle');
+  };
+
+  recognition.onend = () => stopListen();
+
+  try {
+    recognition.start();
+  } catch(e) {
+    stopListen();
+    setStatus('⚠️ Could not start microphone', 'vsb-idle');
+  }
+}
+
+function stopListen() {
+  isListening = false;
+  try { recognition?.stop(); } catch(e) {}
+  const btn = document.getElementById('mic-btn');
+  btn.classList.remove('listening');
+  btn.textContent = '🎤';
+  if (document.getElementById('vstatus').className.includes('vsb-listening')) {
+    setStatus('🎤 Click mic to speak', 'vsb-idle');
+  }
+}
+
+// ═══════════════════════════════════════
+//  SPECIALIZATION
+// ═══════════════════════════════════════
+const SPEC_MSG = {
+  cardio:   '❤️ Cardiologist mode. Describe your cardiac symptoms — chest pain, palpitations, breathlessness, or high blood pressure.',
+  neuro:    '🧠 Neurologist mode. Describe your neurological symptoms — headache, dizziness, numbness, weakness, or seizures.',
+  diabetes: '🩸 Diabetologist mode. Describe your blood sugar concerns, diabetes management issues, or symptoms of diabetes.',
+  pulmo:    '🫁 Pulmonologist mode. Describe your respiratory symptoms — cough, breathlessness, wheezing, or chest tightness.',
+  ortho:    '🦴 Orthopedic mode. Describe your bone, joint, or muscle symptoms — pain location, swelling, or movement difficulty.',
+  derma:    '🧴 Dermatologist mode. Describe your skin symptoms — rash location, appearance, duration, and any triggers.',
+  endo:     '🦋 Endocrinologist mode. Describe hormonal symptoms — thyroid, diabetes, PCOS, weight changes, or fatigue.',
+  pedia:    '👶 Pediatrician mode. Please mention the child\'s age and describe their symptoms in detail.',
+  general:  '🩺 General Physician mode. Please describe your symptoms in detail including duration and severity.',
+  gynae:    '👩 Gynaecologist mode. Describe your symptoms — menstrual issues, PCOS, pain, or reproductive health concerns.',
+};
+
+function setSpec(id, name, icon) {
+  document.querySelectorAll('.spec-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sp-'+id)?.classList.add('active');
+  const msg = SPEC_MSG[id] || SPEC_MSG['general'];
+  addMsg(msg, 'bot');
+  speak(msg);
+}
+
+// ═══════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  // Pre-load voices for Chrome
+  if (synth.onvoiceschanged !== undefined) {
+    synth.onvoiceschanged = () => { synth.getVoices(); };
+  }
+  synth.getVoices();
+
+  // Welcome message after 1.5s
+  setTimeout(() => {
+    speak("Hello! I'm Dr. SafeLife AI, your voice-enabled medical assistant. Select a specialization and describe your symptoms. Click the microphone button to speak.");
+  }, 1500);
+
+  // Keyboard shortcut: Space to toggle mic when not typing
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && document.activeElement.id !== 'chat-inp') {
+      e.preventDefault();
+      handleMic();
+    }
+  });
+});
+</script>
+<script src="/static/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,597 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Dashboard – SafeLife AI</title>
+<link rel="stylesheet" href="/static/css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+/* ── DASHBOARD SPECIFIC ── */
+.welcome-banner {
+  background: linear-gradient(135deg, #0a1f4e 0%, #071428 60%, #0a2540 100%);
+  border: 1px solid rgba(0,229,255,.2);
+  border-radius: 16px;
+  padding: 28px 32px;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.welcome-banner::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -10%;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,229,255,.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+.welcome-title {
+  font-family: var(--font-h);
+  font-size: 28px;
+  font-weight: 800;
+  color: #e8f4ff;
+  margin-bottom: 6px;
+}
+.welcome-sub {
+  color: #8ab0cc;
+  font-size: 14px;
+}
+
+/* ── METRIC CARDS ── */
+.metrics-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.metric-card {
+  background: #071428;
+  border: 1px solid #0e2a50;
+  border-radius: 14px;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+  transition: transform .2s, border-color .2s;
+}
+.metric-card:hover {
+  transform: translateY(-3px);
+  border-color: #1a4080;
+}
+.metric-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 3px;
+  border-radius: 0 0 14px 14px;
+}
+.metric-card.cyan::after  { background: linear-gradient(90deg,#00e5ff,#0070ff); }
+.metric-card.green::after { background: linear-gradient(90deg,#00ff88,#00ccaa); }
+.metric-card.yellow::after{ background: linear-gradient(90deg,#ffd600,#ff8c42); }
+.metric-card.red::after   { background: linear-gradient(90deg,#ff3d5a,#cc0030); }
+.metric-icon {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  margin-bottom: 14px;
+}
+.metric-icon.cyan   { background: rgba(0,229,255,.12); }
+.metric-icon.green  { background: rgba(0,255,136,.12); }
+.metric-icon.yellow { background: rgba(255,214,0,.12); }
+.metric-icon.red    { background: rgba(255,61,90,.12);  }
+.metric-value {
+  font-family: 'Syne', sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  color: #e8f4ff;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.metric-label {
+  font-size: 12px;
+  color: #3a5a7a;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+.metric-trend {
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ── MID ROW ── */
+.mid-row {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+.score-panel {
+  background: #071428;
+  border: 1px solid #0e2a50;
+  border-radius: 14px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.score-svg-wrap {
+  position: relative;
+  width: 160px;
+  height: 160px;
+  margin: 12px 0;
+}
+.score-svg-wrap svg { transform: rotate(-90deg); }
+.score-center {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+.score-big {
+  font-family: 'Syne', sans-serif;
+  font-size: 42px;
+  font-weight: 800;
+  color: #e8f4ff;
+  line-height: 1;
+}
+.score-small {
+  font-size: 11px;
+  color: #3a5a7a;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-top: 2px;
+}
+.vitals-panel {
+  background: #071428;
+  border: 1px solid #0e2a50;
+  border-radius: 14px;
+  padding: 24px;
+}
+.vital-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255,255,255,.04);
+}
+.vital-row:last-child { border-bottom: none; }
+.vital-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #8ab0cc;
+}
+.vital-name .vicon {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  background: #0f2050;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px;
+}
+.vital-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  font-weight: 600;
+  color: #e8f4ff;
+}
+.vital-badge {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-weight: 600;
+  margin-left: 8px;
+}
+.vb-good   { color: #00ff88; background: rgba(0,255,136,.1);  border: 1px solid rgba(0,255,136,.2); }
+.vb-warn   { color: #ffd600; background: rgba(255,214,0,.1);  border: 1px solid rgba(255,214,0,.2); }
+.vb-bad    { color: #ff3d5a; background: rgba(255,61,90,.1);  border: 1px solid rgba(255,61,90,.2); }
+
+/* ── CHART ROW ── */
+.chart-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+.chart-panel {
+  background: #071428;
+  border: 1px solid #0e2a50;
+  border-radius: 14px;
+  padding: 20px;
+}
+.panel-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: #e8f4ff;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chart-area { height: 200px; position: relative; }
+
+/* ── QUICK ACCESS ── */
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.quick-card {
+  background: #071428;
+  border: 1px solid #0e2a50;
+  border-radius: 12px;
+  padding: 16px 10px;
+  text-align: center;
+  text-decoration: none;
+  transition: all .2s;
+  display: block;
+}
+.quick-card:hover {
+  border-color: #00e5ff;
+  background: rgba(0,229,255,.05);
+  transform: translateY(-3px);
+}
+.quick-card.danger:hover { border-color: #ff3d5a; background: rgba(255,61,90,.05); }
+.qicon { font-size: 26px; margin-bottom: 8px; }
+.qlabel {
+  font-family: 'Syne', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: #e8f4ff;
+  line-height: 1.2;
+}
+
+/* ── BOTTOM ROW ── */
+.bottom-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.alert-item-new {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+.alert-warn { background: rgba(255,214,0,.05); border: 1px solid rgba(255,214,0,.15); color: #e6c800; }
+.alert-good { background: rgba(0,255,136,.05); border: 1px solid rgba(0,255,136,.15); color: #00ff88; }
+.alert-info { background: rgba(0,229,255,.05); border: 1px solid rgba(0,229,255,.15); color: #00e5ff; }
+.med-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: #0f2050;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+.med-name { font-size: 13px; font-weight: 600; color: #e8f4ff; }
+.med-dose { font-size: 11px; color: #3a5a7a; margin-top: 2px; }
+.med-time { font-size: 12px; color: #00e5ff; font-family: 'JetBrains Mono', monospace; }
+.empty-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  text-align: center;
+}
+.empty-panel .eicon { font-size: 40px; margin-bottom: 10px; opacity: .3; }
+.empty-panel p { font-size: 13px; color: #3a5a7a; }
+
+/* responsive */
+@media(max-width:1200px) {
+  .metrics-row  { grid-template-columns: repeat(2,1fr); }
+  .quick-grid   { grid-template-columns: repeat(4,1fr); }
+}
+@media(max-width:900px) {
+  .metrics-row  { grid-template-columns: 1fr 1fr; }
+  .mid-row      { grid-template-columns: 1fr; }
+  .chart-row    { grid-template-columns: 1fr; }
+  .bottom-row   { grid-template-columns: 1fr; }
+  .quick-grid   { grid-template-columns: repeat(3,1fr); }
+}
+</style>
+</head>
+<body>
+<div id="loader">
+  <div class="loader-heart">🫀</div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+  <div class="loader-text">Loading Dashboard...</div>
+</div>
+<div id="particles"></div>
+
+<div class="app">
+{% from 'sidebar.html' import sidebar %}{{ sidebar('dashboard') }}
+
+<div class="main">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-title">Health Command Center</div>
+    <div class="topbar-right">
+      <button class="lang-btn active" data-lang="en" onclick="switchLang('en')">EN</button>
+      <button class="lang-btn" data-lang="hi" onclick="switchLang('hi')">हि</button>
+      <button class="lang-btn" data-lang="ta" onclick="switchLang('ta')">த</button>
+      <span class="live-badge">Live</span>
+      <a href="/logout" class="btn btn-outline btn-sm">Logout</a>
+    </div>
+  </div>
+
+  <div class="page-body">
+
+    <!-- WELCOME BANNER -->
+    <div class="welcome-banner">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+        <div>
+          <div class="welcome-title">Welcome back, {{ session.user_name }}! 👋</div>
+          <div class="welcome-sub">Your health intelligence system is active and monitoring in real-time.</div>
+          <div style="display:flex;gap:12px;margin-top:14px;flex-wrap:wrap;">
+            <div class="streak-chip">🔥 {{ streak }} Day Streak</div>
+            {% if data %}
+            <div style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.2);font-size:12px;font-weight:600;color:#00e5ff;">
+              📊 Last check: {{ data.created_at }}
+            </div>
+            {% endif %}
+          </div>
+        </div>
+        <a href="/health_form" class="btn btn-primary" style="padding:12px 24px;white-space:nowrap;">
+          + New Health Check
+        </a>
+      </div>
+    </div>
+
+    {% if data %}
+
+    <!-- METRIC CARDS -->
+    <div class="metrics-row">
+      <div class="metric-card cyan">
+        <div class="metric-icon cyan">🎯</div>
+        <div class="metric-value">{{ data.score }}</div>
+        <div class="metric-label">Health Score</div>
+        <div class="metric-trend" style="color:{% if data.score>=75 %}#00ff88{% elif data.score>=50 %}#ffd600{% else %}#ff3d5a{% endif %};">
+          {% if data.score>=75 %}✅ Excellent{% elif data.score>=50 %}⚠️ Average{% else %}🔴 Needs Work{% endif %}
+        </div>
+      </div>
+      <div class="metric-card green">
+        <div class="metric-icon green">⚖️</div>
+        <div class="metric-value">{{ data.bmi }}</div>
+        <div class="metric-label">BMI Index</div>
+        <div class="metric-trend" style="color:{% if data.bmi<18.5 %}#ffd600{% elif data.bmi<=24.9 %}#00ff88{% elif data.bmi<=29.9 %}#ffd600{% else %}#ff3d5a{% endif %};">
+          {% if data.bmi<18.5 %}Underweight{% elif data.bmi<=24.9 %}Normal ✓{% elif data.bmi<=29.9 %}Overweight{% else %}Obese{% endif %}
+        </div>
+      </div>
+      <div class="metric-card yellow">
+        <div class="metric-icon yellow">🧬</div>
+        <div class="metric-value">{{ data.health_age }}</div>
+        <div class="metric-label">Health Age</div>
+        <div class="metric-trend" style="color:{% if data.health_age<data.age %}#00ff88{% elif data.health_age==data.age %}#00e5ff{% else %}#ff3d5a{% endif %};">
+          Real age: {{ data.age }} |
+          {% if data.health_age<data.age %}{{ data.age-data.health_age }}y younger!
+          {% elif data.health_age==data.age %}Same as real age
+          {% else %}{{ data.health_age-data.age }}y older{% endif %}
+        </div>
+      </div>
+      <div class="metric-card {% if data.risk=='Low' %}green{% elif data.risk=='Medium' %}yellow{% else %}red{% endif %}">
+        <div class="metric-icon {% if data.risk=='Low' %}green{% elif data.risk=='Medium' %}yellow{% else %}red{% endif %}">
+          {{ '✅' if data.risk=='Low' else '⚠️' if data.risk=='Medium' else '🔴' }}
+        </div>
+        <div class="metric-value">{{ data.risk }}</div>
+        <div class="metric-label">Risk Level</div>
+        <div class="metric-trend" style="color:{% if data.risk=='Low' %}#00ff88{% elif data.risk=='Medium' %}#ffd600{% else %}#ff3d5a{% endif %};">
+          {% if data.risk=='Low' %}Health risk is low
+          {% elif data.risk=='Medium' %}Moderate attention needed
+          {% else %}Immediate action needed{% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- SCORE + VITALS -->
+    <div class="mid-row">
+      <!-- SCORE RING -->
+      <div class="score-panel">
+        <div class="panel-title">🎯 Health Score</div>
+        <div class="score-svg-wrap">
+          <svg viewBox="0 0 160 160" width="160" height="160">
+            <circle cx="80" cy="80" r="65"
+              fill="none" stroke="#0f2050" stroke-width="12"/>
+            <circle cx="80" cy="80" r="65"
+              fill="none"
+              stroke="{% if data.score>=75 %}#00ff88{% elif data.score>=50 %}#ffd600{% else %}#ff3d5a{% endif %}"
+              stroke-width="12"
+              stroke-linecap="round"
+              stroke-dasharray="{{ (data.score / 100 * 408.4)|round|int }} 408.4"
+              id="score-arc"/>
+          </svg>
+          <div class="score-center">
+            <div class="score-big">{{ data.score }}</div>
+            <div class="score-small">out of 100</div>
+          </div>
+        </div>
+        <div class="risk risk-{{ data.risk }}" style="margin-top:8px;">
+          {{ data.risk }} Risk
+        </div>
+        <div style="font-size:12px;color:#3a5a7a;margin-top:10px;text-align:center;">
+          Last updated: {{ data.created_at }}
+        </div>
+        <a href="/health_form" class="btn btn-primary" style="margin-top:16px;padding:10px 24px;font-size:14px;">
+          Update Score
+        </a>
+      </div>
+
+      <!-- VITALS TABLE -->
+      <div class="vitals-panel">
+        <div class="panel-title">📡 Vitals Overview</div>
+        {% set vitals = [
+          ('Age',    data.age,    'yrs',   '🧑', data.age < 60),
+          ('Height', data.height, 'cm',    '📏', true),
+          ('Weight', data.weight, 'kg',    '⚖️', 18.5 <= data.bmi <= 24.9),
+          ('Sleep',  data.sleep,  'hrs',   '😴', data.sleep >= 7),
+          ('Water',  data.water,  'L/day', '💧', data.water >= 2.5),
+          ('Steps',  "{:,}".format(data.steps), '', '🚶', data.steps >= 7000),
+          ('Stress', data.stress, '',      '🧠', data.stress == 'Low'),
+        ] %}
+        {% for name, val, unit, icon, good in vitals %}
+        <div class="vital-row">
+          <div class="vital-name">
+            <div class="vicon">{{ icon }}</div>
+            {{ name }}
+          </div>
+          <div style="display:flex;align-items:center;">
+            <div class="vital-val">{{ val }}{% if unit %} {{ unit }}{% endif %}</div>
+            <span class="vital-badge {% if good %}vb-good{% else %}vb-warn{% endif %}">
+              {% if good %}✓ Good{% else %}⚠️ Low{% endif %}
+            </span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- CHARTS -->
+    <div class="chart-row">
+      <div class="chart-panel">
+        <div class="panel-title">📈 Health Score Trend</div>
+        <div class="chart-area">
+          <canvas id="score-chart"
+            data-labels='{{ history|map(attribute="created_at")|list|tojson }}'
+            data-scores='{{ history|map(attribute="score")|list|tojson }}'></canvas>
+        </div>
+      </div>
+      <div class="chart-panel">
+        <div class="panel-title">⚖️ BMI History</div>
+        <div class="chart-area">
+          <canvas id="bmi-chart"
+            data-labels='{{ history|map(attribute="created_at")|list|tojson }}'
+            data-bmis='{{ history|map(attribute="bmi")|list|tojson }}'></canvas>
+        </div>
+      </div>
+    </div>
+
+    {% else %}
+    <!-- NO DATA STATE -->
+    <div style="background:#071428;border:1px solid #0e2a50;border-radius:14px;padding:52px;text-align:center;margin-bottom:24px;">
+      <div style="font-size:64px;margin-bottom:16px;opacity:.3;">📋</div>
+      <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:#e8f4ff;margin-bottom:8px;">No Health Data Yet</div>
+      <p style="color:#3a5a7a;font-size:14px;margin-bottom:24px;">Complete your first health check to see your full analytics dashboard.</p>
+      <a href="/health_form" class="btn btn-primary" style="display:inline-flex;padding:14px 32px;font-size:16px;">
+        🔬 Start Health Check
+      </a>
+    </div>
+    {% endif %}
+
+    <!-- QUICK ACCESS -->
+    <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:#e8f4ff;margin-bottom:14px;">
+      🧭 Quick Access
+    </div>
+    <div class="quick-grid">
+      <a href="/health_form"     class="quick-card"><div class="qicon">📋</div><div class="qlabel">Health Check</div></a>
+      <a href="/symptom"         class="quick-card"><div class="qicon">🔍</div><div class="qlabel">Symptoms</div></a>
+      <a href="/ai_doctor"       class="quick-card"><div class="qicon">🤖</div><div class="qlabel">AI Doctor</div></a>
+      <a href="/report_analyzer" class="quick-card"><div class="qicon">📑</div><div class="qlabel">Lab Reports</div></a>
+      <a href="/meal"            class="quick-card"><div class="qicon">🥗</div><div class="qlabel">Meal Plan</div></a>
+      <a href="/sleep"           class="quick-card"><div class="qicon">😴</div><div class="qlabel">Sleep</div></a>
+      <a href="/breathing"       class="quick-card"><div class="qicon">🧘</div><div class="qlabel">Breathing</div></a>
+      <a href="/medicine"        class="quick-card"><div class="qicon">💊</div><div class="qlabel">Medicines</div></a>
+      <a href="/tracker"         class="quick-card"><div class="qicon">💧</div><div class="qlabel">Tracker</div></a>
+      <a href="/reports"         class="quick-card"><div class="qicon">📊</div><div class="qlabel">Reports</div></a>
+      <a href="/doctors"         class="quick-card"><div class="qicon">🩺</div><div class="qlabel">Doctors</div></a>
+      <a href="/emergency"       class="quick-card danger"><div class="qicon">🚨</div><div class="qlabel" style="color:#ff8099;">Emergency</div></a>
+    </div>
+
+    <!-- BOTTOM: ALERTS + MEDICINES -->
+    <div class="bottom-row">
+      <!-- ALERTS -->
+      <div style="background:#071428;border:1px solid #0e2a50;border-radius:14px;padding:20px;">
+        <div class="panel-title">⚡ Smart Health Alerts</div>
+        {% if data %}
+          {% if data.sleep < 7 %}
+          <div class="alert-item-new alert-warn">⚠️ Low sleep ({{ data.sleep }}h) — Target 7–9 hours for optimal health.</div>
+          {% endif %}
+          {% if data.water < 2 %}
+          <div class="alert-item-new alert-warn">⚠️ Low water intake ({{ data.water }}L) — Drink at least 2L daily.</div>
+          {% endif %}
+          {% if data.steps < 5000 %}
+          <div class="alert-item-new alert-warn">⚠️ Low steps ({{ "{:,}".format(data.steps) }}) — Target 10,000 steps daily.</div>
+          {% endif %}
+          {% if data.stress == 'High' %}
+          <div class="alert-item-new alert-warn">⚠️ High stress detected — Try meditation or breathing exercises.</div>
+          {% endif %}
+          {% if data.bmi >= 25 %}
+          <div class="alert-item-new alert-warn">⚠️ BMI {{ data.bmi }} — Consider consulting a nutritionist.</div>
+          {% endif %}
+          {% if data.score >= 75 %}
+          <div class="alert-item-new alert-good">✅ Health score is excellent ({{ data.score }}/100)! Keep it up.</div>
+          {% endif %}
+          {% if data.sleep >= 7 and data.water >= 2.5 and data.steps >= 7000 %}
+          <div class="alert-item-new alert-info">💡 Great habits! You are in the top tier of health performers.</div>
+          {% endif %}
+          {% if data.score >= 50 and data.score < 75 %}
+          <div class="alert-item-new alert-info">💡 A few improvements can push your score to 75+. Check suggestions.</div>
+          {% endif %}
+        {% else %}
+          <div class="empty-panel">
+            <div class="eicon">⚡</div>
+            <p>Alerts will appear after your first health check.</p>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- MEDICINES -->
+      <div style="background:#071428;border:1px solid #0e2a50;border-radius:14px;padding:20px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+          <div class="panel-title" style="margin-bottom:0;">💊 Today's Medicines</div>
+          <a href="/medicine" class="btn btn-outline btn-sm">Manage</a>
+        </div>
+        {% if meds %}
+          {% for m in meds %}
+          <div class="med-row">
+            <div>
+              <div class="med-name">{{ m.name }}</div>
+              <div class="med-dose">{{ m.dosage }}</div>
+            </div>
+            <div class="med-time">⏰ {{ m.time }}</div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-panel">
+            <div class="eicon">💊</div>
+            <p>No medicines added.</p>
+            <a href="/medicine" style="color:#00e5ff;font-size:13px;margin-top:8px;">+ Add Medicine</a>
+          </div>
+        {% endif %}
+
+        <!-- STREAK DISPLAY -->
+        <div style="margin-top:16px;padding:16px;background:#0f2050;border-radius:10px;text-align:center;">
+          <div style="font-size:32px;margin-bottom:6px;">🔥</div>
+          <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:#ffd600;">{{ streak }}</div>
+          <div style="font-size:12px;color:#3a5a7a;">Day Streak — Keep going!</div>
+          {% if streak >= 7 %}
+          <div style="font-size:11px;color:#ffd600;margin-top:4px;">🏆 Week Warrior Badge Earned!</div>
+          {% elif streak >= 3 %}
+          <div style="font-size:11px;color:#00e5ff;margin-top:4px;">⭐ {{ 7-streak }} more days for Week Warrior!</div>
+          {% else %}
+          <div style="font-size:11px;color:#3a5a7a;margin-top:4px;">Login daily to build your streak</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+  </div><!-- page-body -->
+</div><!-- main -->
+</div><!-- app -->
+
+<script src="/static/js/main.js"></script>
+</body>
+</html>

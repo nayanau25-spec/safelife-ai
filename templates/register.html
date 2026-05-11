@@ -1,0 +1,48 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Create Account — SafeLife AI</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<div id="loader">
+  <svg class="loader-ecg" viewBox="0 0 240 70">
+    <polyline class="ecg-line" points="0,35 40,35 55,10 70,60 85,35 110,35 130,5 150,65 170,35 200,35 215,20 230,50 240,35"/>
+  </svg>
+  <div class="loader-brand">SafeLife AI</div>
+  <div class="loader-sub">Creating Account</div>
+  <div class="loader-track"><div class="loader-prog"></div></div>
+</div>
+<div id="particles"></div>
+<div class="auth-wrap" style="position:relative;z-index:1;">
+  <div class="auth-card-3d">
+    <div style="text-align:center;margin-bottom:36px;">
+      <div class="auth-orb">🫀</div>
+      <div class="auth-brand">SafeLife AI</div>
+      <div class="auth-tagline">Neural Health Intelligence</div>
+    </div>
+    <div class="auth-title">Create account</div>
+    {% if error %}<div class="err-3d">⚠️ {{ error }}</div>{% endif %}
+    <form method="POST" action="/register">
+      <div class="field-3d">
+        <label>Full Name</label>
+        <input type="text" name="name" placeholder="Your full name" required>
+      </div>
+      <div class="field-3d">
+        <label>Email Address</label>
+        <input type="email" name="email" placeholder="you@email.com" required>
+      </div>
+      <div class="field-3d" style="margin-bottom:24px;">
+        <label>Password</label>
+        <input type="password" name="password" placeholder="Min 6 characters" required minlength="6">
+      </div>
+      <button type="submit" class="btn btn-primary btn-full" style="padding:15px;font-size:13px;">Create Account →</button>
+    </form>
+    <div class="auth-link">Already have an account? <a href="/login">Sign in</a></div>
+  </div>
+</div>
+<script src="/static/js/main.js"></script>
+</body>
+</html>

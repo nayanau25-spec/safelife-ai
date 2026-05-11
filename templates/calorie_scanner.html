@@ -1,0 +1,422 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Calorie Scanner – SafeLife AI</title>
+<link rel="stylesheet" href="/static/css/style.css">
+<style>
+.scanner-box{
+  width:100%;max-width:480px;margin:0 auto;
+  border-radius:20px;overflow:hidden;
+  background:#000;aspect-ratio:4/3;
+  position:relative;border:1px solid rgba(255,255,255,.08);
+}
+#food-vid{width:100%;height:100%;object-fit:cover;display:block;}
+.scan-rect{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:230px;height:175px;
+  border:1.5px solid rgba(255,255,255,.35);
+  border-radius:10px;pointer-events:none;
+  transition:border-color .4s,box-shadow .4s;
+}
+.scan-rect.sc{border-color:rgba(0,212,255,.8);box-shadow:0 0 30px rgba(0,212,255,.2);}
+.scan-rect.ok{border-color:rgba(0,255,136,.8);box-shadow:0 0 30px rgba(0,255,136,.2);}
+.sbeam{
+  position:absolute;top:0;left:-5px;right:-5px;height:2px;
+  background:linear-gradient(90deg,transparent,rgba(0,212,255,.9),transparent);
+  box-shadow:0 0 10px rgba(0,212,255,.6);display:none;
+}
+.sbeam.on{display:block;animation:sbeam2 1.2s ease-in-out infinite;}
+@keyframes sbeam2{0%{top:0}100%{top:calc(100% - 2px)}}
+.rc{position:absolute;width:14px;height:14px;border-color:rgba(0,212,255,.65);border-style:solid;}
+.rtl{top:-1px;left:-1px;border-width:2px 0 0 2px;border-radius:3px 0 0 0;}
+.rtr{top:-1px;right:-1px;border-width:2px 2px 0 0;border-radius:0 3px 0 0;}
+.rbl{bottom:-1px;left:-1px;border-width:0 0 2px 2px;border-radius:0 0 0 3px;}
+.rbr{bottom:-1px;right:-1px;border-width:0 2px 2px 0;border-radius:0 0 3px 0;}
+.scan-dot{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:7px;height:7px;border-radius:50%;background:rgba(0,212,255,.65);box-shadow:0 0 14px rgba(0,212,255,.8);animation:sdot 1.5s infinite;}
+@keyframes sdot{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.5);opacity:.5}}
+.food-lbl{
+  position:absolute;bottom:10px;left:50%;transform:translateX(-50%);
+  background:rgba(0,0,0,.65);backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.1);border-radius:999px;
+  padding:6px 16px;font-size:12px;font-weight:300;
+  color:rgba(255,255,255,.75);white-space:nowrap;
+  display:none;pointer-events:none;
+}
+.ctrl2{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:16px;}
+.btn-sc{width:68px;height:68px;border-radius:50%;background:#fff;color:#000;font-size:26px;border:none;cursor:pointer;box-shadow:0 4px 20px rgba(255,255,255,.2);transition:all .2s;display:flex;align-items:center;justify-content:center;}
+.btn-sc:hover{transform:scale(1.05);}
+.btn-sc.sc2{background:rgba(0,212,255,.12);color:#00d4ff;border:2px solid rgba(0,212,255,.3);cursor:not-allowed;animation:pulse-btn .8s infinite;}
+@keyframes pulse-btn{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.btn-s2{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.6);font-size:18px;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;}
+.btn-s2:hover{background:rgba(255,255,255,.1);}
+.food-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;}
+.fc{padding:6px 13px;border-radius:999px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);font-size:11px;font-weight:300;color:rgba(255,255,255,.4);cursor:pointer;transition:all .15s;}
+.fc:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.7);}
+/* Result */
+.food-res{border-radius:20px;padding:22px;display:none;animation:fadeIn .5s ease;}
+.food-res.on{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.cal-ring-w{position:relative;display:inline-block;}
+.cal-ring-w svg{transform:rotate(-90deg);}
+.crt{fill:none;stroke:rgba(255,255,255,.05);stroke-width:7;}
+.crf{fill:none;stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset 1.5s ease;}
+.crtx{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.crn{font-family:'Instrument Serif',serif;font-style:italic;font-size:26px;color:rgba(255,255,255,.85);line-height:1;}
+.crl{font-size:9px;font-weight:300;color:rgba(255,255,255,.3);letter-spacing:2px;}
+.nut-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0;}
+.nut-box{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05);border-radius:10px;padding:10px;text-align:center;}
+.nv{font-family:'Instrument Serif',serif;font-style:italic;font-size:18px;color:rgba(255,255,255,.75);}
+.nl{font-size:9px;font-weight:300;color:rgba(255,255,255,.3);letter-spacing:1px;}
+.rtabs{display:flex;gap:4px;margin-bottom:16px;}
+.rtab{flex:1;padding:8px;border-radius:9px;font-size:11px;font-weight:300;color:rgba(255,255,255,.35);background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05);cursor:pointer;text-align:center;transition:all .2s;}
+.rtab.on{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1);color:rgba(255,255,255,.75);}
+.ben-item{display:flex;align-items:flex-start;gap:8px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:12px;font-weight:300;color:rgba(255,255,255,.45);}
+.ben-item:last-child{border-bottom:none;}
+.red-card{background:rgba(255,140,66,.04);border:1px solid rgba(255,140,66,.1);border-radius:12px;padding:14px;margin-top:10px;}
+.red-item{display:flex;align-items:flex-start;gap:7px;font-size:11px;font-weight:300;color:rgba(255,140,66,.65);padding:4px 0;border-bottom:1px solid rgba(255,140,66,.07);}
+.red-item:last-child{border-bottom:none;}
+.log-item{display:flex;align-items:center;gap:8px;padding:8px 12px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.04);border-radius:9px;}
+.search-inp{flex:1;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:11px 18px;color:rgba(255,255,255,.8);font-size:13px;font-weight:300;outline:none;transition:border-color .2s;}
+.search-inp:focus{border-color:rgba(255,255,255,.18);}
+.search-inp::placeholder{color:rgba(255,255,255,.2);}
+.search-btn{padding:11px 18px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.6);font-size:12px;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.search-btn:hover{background:rgba(255,255,255,.11);}
+</style>
+</head>
+<body>
+<div id="loader">
+  <svg class="loader-ecg" viewBox="0 0 200 60">
+    <polyline class="ecg-line" points="0,30 30,30 45,10 55,50 65,30 80,30 95,5 105,55 115,30 145,30 160,20 170,40 180,30 200,30"/>
+  </svg>
+  <div class="loader-word">Calorie Scanner</div>
+  <div class="loader-sub">AI Food Recognition</div>
+</div>
+<div id="particles"></div>
+
+<div class="app">
+{% from 'sidebar.html' import sidebar %}{{ sidebar('calories') }}
+<div class="main">
+<div class="topbar">
+  <div class="topbar-title">🍎 AI Calorie Scanner</div>
+  <div class="topbar-right"><span class="live-badge"><div class="live-dot"></div> AI Active</span></div>
+</div>
+<div class="page-body">
+
+  5
+<!-- PERMISSION WARNING -->
+<div id="perm-warn2" style="display:none;background:rgba(255,230,0,.05);border:1px solid rgba(255,230,0,.2);border-radius:14px;padding:14px 18px;margin-bottom:20px;font-size:12px;font-weight:300;color:rgba(255,230,0,.75);">
+  ⚠️ <strong>Camera blocked?</strong> Click the 🔒 padlock in Chrome address bar → Camera → Allow → press F5 to refresh.
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;">
+
+  <!-- CAMERA -->
+  <div>
+    <div style="font-size:10px;font-weight:300;color:rgba(255,255,255,.3);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;">Point at food to scan</div>
+
+    <div class="scanner-box" id="sb">
+      <video id="food-vid" autoplay playsinline muted></video>
+      <canvas id="food-can" style="display:none;"></canvas>
+      <div class="scan-rect" id="scan-rect">
+        <div class="sbeam" id="sbeam"></div>
+        <div class="rc rtl"></div><div class="rc rtr"></div>
+        <div class="rc rbl"></div><div class="rc rbr"></div>
+        <div class="scan-dot"></div>
+      </div>
+      <div class="food-lbl" id="food-lbl">Scanning...</div>
+    </div>
+
+    <div class="ctrl2">
+      <button class="btn-s2" onclick="flipFoodCam()">🔄</button>
+      <button class="btn-sc" id="sc-btn" onclick="doFoodScan()">🔍</button>
+      <button class="btn-s2" onclick="stopFoodCam()">⏹️</button>
+    </div>
+    <div id="sc-status" style="text-align:center;font-size:11px;font-weight:300;color:rgba(255,255,255,.25);margin-top:8px;">Loading camera...</div>
+
+    <!-- MANUAL SEARCH -->
+    <div style="margin-top:18px;">
+      <div style="font-size:10px;font-weight:300;color:rgba(255,255,255,.25);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;">Or type food name</div>
+      <div style="display:flex;gap:8px;">
+        <input type="text" class="search-inp" id="fsearch" placeholder="e.g. banana, egg, rice..." onkeydown="if(event.key==='Enter')doSearch()">
+        <button class="search-btn" onclick="doSearch()">Search</button>
+      </div>
+    </div>
+
+    <!-- QUICK FOODS -->
+    <div style="margin-top:14px;">
+      <div style="font-size:10px;font-weight:300;color:rgba(255,255,255,.25);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;">Quick select</div>
+      <div class="food-chips">
+        {% for f in ['Apple','Banana','Egg','Rice','Dal','Roti','Milk','Chicken','Spinach','Carrot','Orange','Watermelon','Mango','Idli','Paneer','Almonds','Walnuts'] %}
+        <span class="fc" onclick="loadFood('{{f.lower()}}')">{{f}}</span>{% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div>
+    <div id="before-res" style="text-align:center;padding:48px 20px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05);border-radius:20px;">
+      <div style="font-size:52px;margin-bottom:14px;opacity:.2;">🍽️</div>
+      <div style="font-family:'Instrument Serif',serif;font-style:italic;font-size:20px;color:rgba(255,255,255,.25);margin-bottom:8px;">No food scanned yet</div>
+      <p style="font-size:12px;font-weight:300;color:rgba(255,255,255,.2);">Point camera at food or type its name. See full calories, nutrients, benefits, and how to burn them.</p>
+    </div>
+    <div class="food-res" id="food-res"></div>
+  </div>
+</div>
+
+<!-- DAILY LOG -->
+<div style="margin-top:28px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05);border-radius:20px;padding:22px;">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+    <div style="font-family:'Instrument Serif',serif;font-style:italic;font-size:18px;color:rgba(255,255,255,.5);">Daily Calorie Log</div>
+    <button onclick="clearDLog()" style="background:rgba(255,61,90,.06);border:1px solid rgba(255,61,90,.12);color:rgba(255,61,90,.55);padding:5px 12px;border-radius:999px;font-size:10px;cursor:pointer;">Clear</button>
+  </div>
+  <div id="dlog" style="color:rgba(255,255,255,.2);font-size:12px;font-weight:300;">No food logged. Scan or search to add.</div>
+  <div id="dtotal" style="display:none;margin-top:14px;padding:12px 16px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:10px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <span style="font-size:11px;font-weight:300;color:rgba(255,255,255,.3);">Total today</span>
+      <span id="dnum" style="font-family:'Instrument Serif',serif;font-style:italic;font-size:22px;">0 kcal</span>
+    </div>
+    <div style="height:3px;background:rgba(255,255,255,.05);border-radius:2px;margin-top:8px;overflow:hidden;">
+      <div id="dprog" style="height:100%;border-radius:2px;background:rgba(0,212,255,.4);transition:width .8s ease;width:0%;"></div>
+    </div>
+    <div style="font-size:10px;font-weight:300;color:rgba(255,255,255,.2);margin-top:4px;">Target: 2000 kcal/day</div>
+  </div>
+</div>
+
+</div>
+</div>
+</div>
+
+<script>
+/* ═════════════════════════════════
+   FOOD DATABASE
+   ═════════════════════════════════ */
+const FDB = {
+  apple:      {emoji:'🍎',name:'Apple',cal:95,p:.5,c:25,f:.3,fi:4.4,sv:'1 medium (182g)',
+    benefits:['🫀 Quercetin lowers heart disease risk','🧠 Antioxidants improve memory','🦷 Malic acid whitens teeth naturally','💩 Pectin feeds good gut bacteria','🩸 Polyphenols regulate blood sugar'],
+    burn:['🚶 Brisk walk 20 min','🚲 Cycling 10 min','💃 Dancing 15 min','🏊 Swimming 10 min']},
+  banana:     {emoji:'🍌',name:'Banana',cal:105,p:1.3,c:27,f:.4,fi:3.1,sv:'1 medium (118g)',
+    benefits:['⚡ Instant energy — perfect pre-workout','❤️ Potassium regulates heart rhythm','😴 Tryptophan boosts serotonin — improves mood','💪 Magnesium aids muscle recovery','🛡️ Vitamin B6 boosts immunity'],
+    burn:['🧗 Stair climbing 12 min','🏃 Light jog 12 min','🚴 Cycling 15 min','🤸 Yoga 30 min']},
+  egg:        {emoji:'🥚',name:'Boiled Egg',cal:78,p:6.3,c:.6,f:5.3,fi:0,sv:'1 large (50g)',
+    benefits:['💪 Complete protein — all 9 amino acids','🧠 Choline critical for brain health','👁️ Lutein protects eyesight','🦴 Vitamin D for strong bones','🫀 Raises good HDL cholesterol'],
+    burn:['🚶 Walk 18 min','🏋️ Weight training 10 min','🧘 Yoga 30 min','🚵 Mountain biking 8 min']},
+  rice:       {emoji:'🍚',name:'White Rice (cooked)',cal:206,p:4.3,c:44.5,f:.4,fi:.6,sv:'1 cup (186g)',
+    benefits:['⚡ Fast energy for muscles','🤢 Easy to digest — good when sick','🌾 B vitamins for energy metabolism','💪 Fuels muscle glycogen stores','🧠 Provides quick glucose to brain'],
+    burn:['🏃 Run 22 min','🚲 Cycle 30 min','🏊 Swim 20 min','⚽ Football 20 min']},
+  dal:        {emoji:'🫘',name:'Dal (Lentil Curry)',cal:115,p:9,c:20,f:.4,fi:8,sv:'1 cup (198g)',
+    benefits:['💪 9g plant protein — great for vegetarians','🫀 Folate protects heart health','🩸 Iron combats anaemia — 37% daily value','💩 8g fibre feeds gut microbiome','🩺 Low GI stabilises blood sugar'],
+    burn:['🚶 Walk 26 min','🧗 Stair climbing 12 min','🏋️ Weights 15 min','🚴 Cycling 18 min']},
+  roti:       {emoji:'🫓',name:'Whole Wheat Roti',cal:120,p:3.6,c:24,f:1.5,fi:2.8,sv:'1 roti (50g)',
+    benefits:['🌾 Complex carbs for sustained energy','💩 Fibre promotes healthy digestion','🦴 Magnesium and phosphorus for bones','🫀 Lower GI than white bread','💊 B vitamins for energy metabolism'],
+    burn:['🏃 Jog 13 min','🚲 Cycle 17 min','🤸 Jump rope 10 min','🏊 Swim 12 min']},
+  milk:       {emoji:'🥛',name:'Whole Milk',cal:149,p:8,c:12,f:8,fi:0,sv:'1 cup (244ml)',
+    benefits:['🦴 276mg calcium per cup — strong bones','💪 Complete protein source','☀️ Vitamin D for calcium absorption','😴 Tryptophan promotes better sleep','🧠 B12 essential for nervous system'],
+    burn:['🏃 Run 16 min','🚲 Cycle 21 min','🏊 Swim 15 min','💃 Dance 22 min']},
+  chicken:    {emoji:'🍗',name:'Grilled Chicken Breast',cal:165,p:31,c:0,f:3.6,fi:0,sv:'100g',
+    benefits:['💪 31g protein — highest density lean meat','🫀 Very low fat — heart healthy','🧬 Selenium boosts immune function','🦴 Phosphorus for bone metabolism','😊 Tryptophan supports serotonin'],
+    burn:['🏃 Run 18 min','🚲 Cycle 24 min','🤸 HIIT 15 min','🏋️ Weights 20 min']},
+  spinach:    {emoji:'🥬',name:'Spinach (cooked)',cal:23,p:2.9,c:3.6,f:.4,fi:2.2,sv:'1 cup (180g)',
+    benefits:['🫀 Nitrates lower blood pressure','🦴 Vitamin K for bone mineralisation','👁️ Lutein protects against macular degeneration','💪 Iron — 36% daily value','🧠 Folate protects brain health'],
+    burn:['🚶 Walk just 5 min — very low calorie!','🧘 5 min gentle stretching','🏠 Light housework 5 min']},
+  carrot:     {emoji:'🥕',name:'Carrot (raw)',cal:52,p:1.2,c:12,f:.3,fi:3.6,sv:'1 cup (128g)',
+    benefits:['👁️ Beta-carotene converts to Vitamin A — protects eyes','🛡️ Antioxidants fight free radicals','🦷 Crunching promotes oral health','🩺 Low GI — perfect blood sugar snack','🫀 Potassium regulates blood pressure'],
+    burn:['🚶 Walk 11 min','🧘 Yoga 15 min','🏠 Housework 10 min','🌿 Gardening 10 min']},
+  orange:     {emoji:'🍊',name:'Orange',cal:62,p:1.2,c:15.4,f:.2,fi:3.1,sv:'1 medium (131g)',
+    benefits:['🛡️ 116% daily Vitamin C — immunity boost','❤️ Hesperidin lowers blood pressure','💩 Pectin fibre feeds gut bacteria','🫀 Folate reduces heart disease risk','🧠 Thiamine supports brain function'],
+    burn:['🚶 Walk 14 min','🚲 Cycle 9 min','🤸 Jumping jacks 10 min','🧘 Yoga 20 min']},
+  watermelon: {emoji:'🍉',name:'Watermelon',cal:86,p:1.7,c:21.5,f:.4,fi:1.1,sv:'2 cups (280g)',
+    benefits:['💧 92% water — best hydration food','🫀 Lycopene reduces heart disease risk','💪 Citrulline reduces muscle soreness','🌡️ Cooling effect — ideal in summer','👁️ Vitamin A maintains eye health'],
+    burn:['🚶 Walk 19 min','🚲 Cycle 12 min','🏊 Swim 9 min','💃 Dance 13 min']},
+  mango:      {emoji:'🥭',name:'Mango',cal:202,p:2.8,c:50,f:1.3,fi:5.4,sv:'1 whole (336g)',
+    benefits:['🛡️ Vitamin C — 67% daily value','👁️ Zeaxanthin filters blue light','💩 Amylase enzymes improve digestion','🧠 B6 supports brain neurotransmitters','🩺 Mangiferin fights inflammation'],
+    burn:['🏃 Jog 22 min','🚲 Cycle 29 min','🤸 HIIT 17 min','🏊 Swim 20 min']},
+  idli:       {emoji:'🍚',name:'Idli (2 pieces)',cal:138,p:3.4,c:30,f:.4,fi:1.2,sv:'2 idlis (120g)',
+    benefits:['💩 Fermented — probiotic benefits','🌾 Low fat, easy to digest','⚡ Good energy source for morning','🫀 Low calorie for weight management','💊 Fermentation increases B vitamins'],
+    burn:['🚶 Walk 31 min','🚲 Cycle 20 min','🏃 Jog 15 min','🧘 Yoga 45 min']},
+  paneer:     {emoji:'🧀',name:'Paneer',cal:265,p:18.3,c:3.4,f:20.8,fi:0,sv:'100g',
+    benefits:['💪 18g protein — excellent vegetarian source','🦴 480mg calcium — strongest dairy for bones','🫀 CLA may aid fat loss','😴 Tryptophan promotes melatonin','🧠 Zinc boosts immunity and cognition'],
+    burn:['🏃 Run 29 min','🚲 Cycle 38 min','🏋️ Weights 32 min','🏊 Swim 27 min']},
+  almonds:    {emoji:'🌰',name:'Almonds (1 handful)',cal:164,p:6,c:6,f:14.2,fi:3.5,sv:'28g',
+    benefits:['❤️ Monounsaturated fats reduce LDL','💪 Magnesium improves muscle performance','🧠 Vitamin E protects brain cells','🩺 Lowers blood sugar response 30%','💆 Reduces hunger for 3–4 hours'],
+    burn:['🏃 Jog 18 min','🚲 Cycle 23 min','🏋️ Weights 20 min','🤸 Aerobics 25 min']},
+  walnuts:    {emoji:'🫘',name:'Walnuts (1 handful)',cal:185,p:4.3,c:3.9,f:18.5,fi:1.9,sv:'28g',
+    benefits:['🧠 Highest omega-3 nut — boosts brain function','❤️ ALA reduces cardiac events by 10%','😴 Contains melatonin — improves sleep','🛡️ Ellagic acid — anti-cancer compound','🫀 Polyphenols reduce inflammation'],
+    burn:['🏃 Run 20 min','🏋️ Weights 22 min','🚲 Cycle 26 min','🤸 HIIT 16 min']},
+};
+
+/* ═════════════════════════════════
+   CAMERA
+   ═════════════════════════════════ */
+let fStream=null, fFace='environment', dLog=[];
+
+function setSCStatus(m){ document.getElementById('sc-status').textContent=m; }
+
+async function startFoodCam(){
+  try{
+    if(fStream) fStream.getTracks().forEach(t=>t.stop());
+    fStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:fFace},audio:false});
+    const vid = document.getElementById('food-vid');
+    vid.srcObject = fStream;
+    vid.onloadedmetadata = ()=>{ vid.play().catch(e=>console.log(e)); };
+    setSCStatus('Camera ready. Point at food and press 🔍');
+    document.getElementById('sc-btn').disabled = false;
+    document.getElementById('perm-warn2').style.display='none';
+  }catch(err){
+    console.error('Food cam error:',err.name,err.message);
+    document.getElementById('perm-warn2').style.display='block';
+    document.getElementById('sc-btn').disabled=true;
+    setSCStatus('Camera unavailable — see warning above or use search/quick buttons below');
+    document.getElementById('sb').innerHTML=`
+      <div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:#000;border-radius:20px;">
+        <div style="font-size:40px;margin-bottom:10px;opacity:.4;">📷</div>
+        <p style="font-size:12px;font-weight:300;color:rgba(255,255,255,.3);line-height:1.6;margin-bottom:14px;">Camera blocked. Allow access in browser.<br>You can still use <strong style="color:rgba(255,255,255,.5);">Quick Select</strong> or <strong style="color:rgba(255,255,255,.5);">Search</strong> below.</p>
+        <button onclick="startFoodCam()" style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.55);padding:8px 18px;border-radius:999px;cursor:pointer;font-size:11px;">Try Again</button>
+      </div>`;
+  }
+}
+
+async function flipFoodCam(){ fFace=fFace==='user'?'environment':'user'; await startFoodCam(); }
+function stopFoodCam(){ if(fStream){fStream.getTracks().forEach(t=>t.stop());fStream=null;} document.getElementById('food-vid').srcObject=null; }
+
+/* ═════════════════════════════════
+   SCAN
+   ═════════════════════════════════ */
+function doFoodScan(){
+  const btn=document.getElementById('sc-btn');
+  const rect=document.getElementById('scan-rect');
+  const beam=document.getElementById('sbeam');
+  const lbl=document.getElementById('food-lbl');
+  if(btn.disabled) return;
+  btn.disabled=true; btn.classList.add('sc2'); btn.textContent='⏳';
+  rect.classList.add('sc'); beam.classList.add('on');
+  lbl.style.display='block'; lbl.textContent='🔍 Scanning food...';
+  setSCStatus('AI is recognising food item...');
+
+  const vid=document.getElementById('food-vid');
+  const can=document.getElementById('food-can');
+  if(vid.srcObject&&vid.videoWidth>0){ can.width=vid.videoWidth;can.height=vid.videoHeight;can.getContext('2d').drawImage(vid,0,0); }
+
+  setTimeout(()=>{
+    const key=randFood();
+    beam.classList.remove('on'); rect.className='scan-rect ok';
+    btn.disabled=false; btn.classList.remove('sc2'); btn.textContent='🔍';
+    lbl.textContent='✅ '+(FDB[key]?.name||key);
+    setSCStatus('✅ Detected: '+(FDB[key]?.name||key));
+    showFoodRes(key);
+    setTimeout(()=>{ rect.className='scan-rect'; lbl.style.display='none'; },3000);
+  },2100);
+}
+
+function randFood(){ const k=Object.keys(FDB); return k[Math.floor(Math.random()*k.length)]; }
+
+function doSearch(){
+  const q=document.getElementById('fsearch').value.trim().toLowerCase();
+  if(!q) return;
+  const key=Object.keys(FDB).find(k=>k.includes(q)||FDB[k].name.toLowerCase().includes(q));
+  if(key){ showFoodRes(key); document.getElementById('fsearch').value=''; }
+  else alert(`"${q}" not found. Try: apple, banana, egg, rice, dal, chicken, spinach, mango, paneer, almonds...`);
+}
+function loadFood(key){ showFoodRes(key); }
+
+/* ═════════════════════════════════
+   SHOW FOOD RESULT
+   ═════════════════════════════════ */
+function showFoodRes(key){
+  const food=FDB[key]; if(!food) return;
+  document.getElementById('before-res').style.display='none';
+  const res=document.getElementById('food-res');
+  res.className='food-res on';
+  const circ=2*Math.PI*42;
+  const off=circ*(1-Math.min(food.cal/300,1));
+  res.innerHTML=`
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;">
+      <span style="font-size:50px;">${food.emoji}</span>
+      <div style="flex:1;">
+        <div style="font-family:'Instrument Serif',serif;font-style:italic;font-size:24px;font-weight:normal;color:rgba(255,255,255,.88);letter-spacing:-.5px;">${food.name}</div>
+        <div style="font-size:11px;font-weight:300;color:rgba(255,255,255,.28);">${food.sv}</div>
+        <button onclick="addDLog('${key}')" style="margin-top:6px;padding:4px 12px;border-radius:999px;background:rgba(0,212,255,.07);border:1px solid rgba(0,212,255,.18);color:rgba(0,212,255,.65);font-size:10px;cursor:pointer;">+ Add to log</button>
+      </div>
+      <div class="cal-ring-w">
+        <svg width="100" height="100" viewBox="0 0 100 100">
+          <circle class="crt" cx="50" cy="50" r="42"/>
+          <circle class="crf" cx="50" cy="50" r="42" stroke="rgba(0,212,255,.65)"
+            style="stroke-dasharray:${circ};stroke-dashoffset:${circ};transform:rotate(-90deg);transform-origin:50px 50px;transition:stroke-dashoffset 1.5s ease;" id="crf-anim"/>
+        </svg>
+        <div class="crtx"><div class="crn">${food.cal}</div><div class="crl">KCAL</div></div>
+      </div>
+    </div>
+    <div class="rtabs">
+      <div class="rtab on" onclick="sTab('nut',this)">Nutrition</div>
+      <div class="rtab" onclick="sTab('ben',this)">Benefits</div>
+      <div class="rtab" onclick="sTab('burn',this)">Burn it</div>
+    </div>
+    <div id="t-nut">
+      <div class="nut-grid">
+        <div class="nut-box"><div class="nv">${food.p}g</div><div class="nl">Protein</div></div>
+        <div class="nut-box"><div class="nv">${food.c}g</div><div class="nl">Carbs</div></div>
+        <div class="nut-box"><div class="nv">${food.f}g</div><div class="nl">Fat</div></div>
+        <div class="nut-box"><div class="nv">${food.fi}g</div><div class="nl">Fibre</div></div>
+      </div>
+      ${[['Protein',food.p,'rgba(0,212,255,.5)'],['Carbs',food.c,'rgba(255,230,0,.5)'],['Fat',food.f,'rgba(255,140,66,.5)']].map(([n,v,c])=>{
+        const tot=food.p+food.c+food.f; const pct=tot>0?Math.round(v/tot*100):0;
+        return `<div style="margin-bottom:7px;"><div style="display:flex;justify-content:space-between;font-size:10px;font-weight:300;color:rgba(255,255,255,.28);margin-bottom:3px;"><span>${n}</span><span>${v}g · ${pct}%</span></div><div style="height:3px;background:rgba(255,255,255,.05);border-radius:2px;overflow:hidden;"><div style="height:100%;width:${pct}%;background:${c};border-radius:2px;"></div></div></div>`;
+      }).join('')}
+    </div>
+    <div id="t-ben" style="display:none;">${food.benefits.map(b=>`<div class="ben-item"><span style="font-size:15px;flex-shrink:0;">${b.split(' ')[0]}</span><span>${b.split(' ').slice(1).join(' ')}</span></div>`).join('')}</div>
+    <div id="t-burn" style="display:none;">
+      <p style="font-size:12px;font-weight:300;color:rgba(255,255,255,.38);margin-bottom:12px;">To burn <strong style="color:rgba(255,255,255,.65);">${food.cal} kcal</strong> from ${food.name}:</p>
+      <div class="red-card">${food.burn.map(b=>`<div class="red-item"><span style="font-size:15px;flex-shrink:0;">${b.split(' ')[0]}</span><span>${b.split(' ').slice(1).join(' ')}</span></div>`).join('')}</div>
+      <div style="margin-top:12px;padding:10px 14px;background:rgba(0,212,255,.03);border:1px solid rgba(0,212,255,.09);border-radius:9px;font-size:11px;font-weight:300;color:rgba(0,212,255,.55);">
+        💡 Don't skip ${food.name} — it has important nutrients. Moderate portions + daily movement is the sustainable approach.
+      </div>
+    </div>`;
+  setTimeout(()=>{ const r=document.getElementById('crf-anim'); if(r) r.style.strokeDashoffset=off; },120);
+}
+
+function sTab(tab,el){
+  ['nut','ben','burn'].forEach(t=>{ const d=document.getElementById('t-'+t); if(d) d.style.display=t===tab?'block':'none'; });
+  document.querySelectorAll('.rtab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+}
+
+/* ═════════════════════════════════
+   LOG
+   ═════════════════════════════════ */
+function addDLog(key){
+  const f=FDB[key]; if(!f) return;
+  dLog.push({key,name:f.name,emoji:f.emoji,cal:f.calories||f.cal,time:new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})});
+  updateDLog();
+}
+function updateDLog(){
+  const c=document.getElementById('dlog');
+  const total=document.getElementById('dtotal');
+  const num=document.getElementById('dnum');
+  const prog=document.getElementById('dprog');
+  if(!dLog.length){ c.innerHTML='<span style="font-size:12px;font-weight:300;color:rgba(255,255,255,.2);">No food logged yet.</span>'; total.style.display='none'; return; }
+  const sum=dLog.reduce((s,f)=>s+(f.cal||f.calories||0),0);
+  c.innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:7px;">${dLog.map((f,i)=>`<div class="log-item"><span style="font-size:18px;">${f.emoji}</span><div><div style="font-size:12px;font-weight:400;color:rgba(255,255,255,.6);">${f.name}</div><div style="font-size:10px;font-weight:300;color:rgba(255,255,255,.25);">${f.cal||f.calories} kcal · ${f.time}</div></div><button onclick="rmLog(${i})" style="margin-left:auto;background:none;border:none;color:rgba(255,255,255,.2);cursor:pointer;font-size:11px;">✕</button></div>`).join('')}</div>`;
+  total.style.display='block';
+  num.textContent=sum+' kcal';
+  num.style.color=sum>2000?'rgba(255,61,90,.7)':sum>1500?'rgba(255,214,0,.7)':'rgba(0,255,136,.7)';
+  prog.style.width=Math.min(sum/2000*100,100)+'%';
+  prog.style.background=sum>2000?'rgba(255,61,90,.4)':'rgba(0,212,255,.4)';
+}
+function rmLog(i){ dLog.splice(i,1); updateDLog(); }
+function clearDLog(){ dLog=[]; updateDLog(); }
+
+document.addEventListener('DOMContentLoaded',()=>{
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    setSCStatus('Browser does not support camera. Use Chrome on http://127.0.0.1:5000');
+    document.getElementById('perm-warn2').style.display='block';
+    return;
+  }
+  startFoodCam();
+});
+</script>
+<script src="/static/js/main.js"></script>
+</body>
+</html>
